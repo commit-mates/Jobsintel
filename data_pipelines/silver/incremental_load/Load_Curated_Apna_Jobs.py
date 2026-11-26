@@ -4,7 +4,7 @@
 # environment_version = "6"
 # ///
 # MAGIC %md
-# MAGIC ## Load_APNA_Feed
+# MAGIC ## Load_Silver_Apna
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
