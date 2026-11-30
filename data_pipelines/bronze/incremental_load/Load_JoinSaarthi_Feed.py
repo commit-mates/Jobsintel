@@ -50,8 +50,9 @@ payload_list = []
 # COMMAND ----------
 
 # DBTITLE 1,Define a function to Fetch response from JoinSaarthi Jobs
-def fetch_JoinSaarthi_jobs(url, num = 1):
-    response = requests.get(url + f"?limit=50", headers=headers, timeout = 90)
+def fetch_JoinSaarthi_jobs(url, num = 0):
+    response = requests.get(url + f"?limit=50&offset={num}&title=Software", headers=headers, timeout = 90)
+    print(url + f"?limit=50&offset={num}&title=Software")
 
     if response.status_code != 200:
         raise Exception(f"API Error : {response.status_code}")
@@ -65,7 +66,7 @@ def fetch_JoinSaarthi_jobs(url, num = 1):
 
 # DBTITLE 1,Call the Function
 # As per the requirement, we are targetting to capture around 125 jobs
-for num in range(1, 3):
+for num in range(0, 101, 50):
     val = fetch_JoinSaarthi_jobs(URL, num)
 
 # COMMAND ----------
