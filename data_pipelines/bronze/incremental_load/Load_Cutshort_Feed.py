@@ -159,10 +159,6 @@ cutshort_df = spark.createDataFrame(val,schema = ['PAYLOAD']) \
 
 # COMMAND ----------
 
-display(cutshort_df)
-
-# COMMAND ----------
-
 # DBTITLE 1,Remove Non Nulls in the dataframe
 refined_cutshort_df = cutshort_df.filter("payload:headline is not null")
 
