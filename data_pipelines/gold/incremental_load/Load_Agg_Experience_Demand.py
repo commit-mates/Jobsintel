@@ -9,11 +9,11 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By** | Yateesh Chandra |
+# MAGIC | **Created By** | Sahithi Gudivada |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy** | Full refresh |
-# MAGIC | **Source** | ultra_jobsintel.silver.fact_jobs |
-# MAGIC | **Target** | ultra_jobsintel.gold.agg_experience_demand |
+# MAGIC | **Source** | prod_jobsintel.silver.fact_jobs |
+# MAGIC | **Target** | prod_jobsintel.gold.agg_experience_demand |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -21,7 +21,7 @@
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra | Created Initial Version |
+# MAGIC | November 30th 2026| Sahithi Gudivada | Created Initial Version |
 
 # COMMAND ----------
 
@@ -31,10 +31,10 @@ from pyspark.sql.functions import *
 # COMMAND ----------
 
 # DBTITLE 1,Aggregate
-target_table = "ultra_jobsintel.gold.agg_experience_demand"
+target_table = "prod_jobsintel.gold.agg_experience_demand"
 
 fact_df = (
-    spark.table("ultra_jobsintel.silver.fact_jobs")
+    spark.table("prod_jobsintel.silver.fact_jobs")
     .filter(col("IS_CURRENT") & col("POSTED_DT").isNotNull())
 )
 

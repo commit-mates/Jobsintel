@@ -8,11 +8,11 @@
 # MAGIC # Load Curated Fact Jobs
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
 # MAGIC | **Source**            | all silver source tables |
-# MAGIC | **Target**            | ultra_jobsintel.silver.fact_jobs |
+# MAGIC | **Target**            | prod_jobsintel.silver.fact_jobs |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -20,7 +20,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version|
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Created Initial Version|
 # MAGIC
 
 # COMMAND ----------
@@ -33,15 +33,15 @@ from pyspark.sql.window import Window
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables and Dataframes
-target_table = "ultra_jobsintel.silver.fact_jobs"
+target_table = "prod_jobsintel.silver.fact_jobs"
 
 source_dfs = {
-    "apna":          spark.table("ultra_jobsintel.silver.apna_jobs"),
-    "cutshort":      spark.table("ultra_jobsintel.silver.cutshort_jobs"),
-    "freshersworld": spark.table("ultra_jobsintel.silver.freshersworld_jobs"),
-    "jobcliff":      spark.table("ultra_jobsintel.silver.jobcliff_jobs"),
-    "joinsaarthi":   spark.table("ultra_jobsintel.silver.joinsaarthi_jobs"),
-    "unstop":        spark.table("ultra_jobsintel.silver.unstop_jobs"),
+    "apna":          spark.table("prod_jobsintel.silver.apna_jobs"),
+    "cutshort":      spark.table("prod_jobsintel.silver.cutshort_jobs"),
+    "freshersworld": spark.table("prod_jobsintel.silver.freshersworld_jobs"),
+    "jobcliff":      spark.table("prod_jobsintel.silver.jobcliff_jobs"),
+    "joinsaarthi":   spark.table("prod_jobsintel.silver.joinsaarthi_jobs"),
+    "unstop":        spark.table("prod_jobsintel.silver.unstop_jobs"),
 }
 
 target_fact_jobs_df = spark.table(target_table)

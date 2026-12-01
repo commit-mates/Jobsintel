@@ -8,12 +8,12 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 6th 2026| Yateesh Chandra  | Creating the Table : silver.cutshort_jobs |
+# MAGIC | November 6th 2026| Sahithi Gudivada  | Creating the Table : silver.cutshort_jobs |
 
 # COMMAND ----------
 
 spark.sql("""
-    CREATE TABLE ultra_jobsintel.silver.cutshort_jobs (
+    CREATE TABLE prod_jobsintel.silver.cutshort_jobs (
         JOB_ID STRING COMMENT 'Unique identifier for the job',
         JOB_TITLE STRING COMMENT 'Job title',
         DESCRIPTION STRING COMMENT 'Job description',

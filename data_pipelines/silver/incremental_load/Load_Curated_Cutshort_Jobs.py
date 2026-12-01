@@ -8,11 +8,11 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
-# MAGIC | **Source**            | ultra_jobsintel.bronze.raw_cutshort_jobs            |
-# MAGIC | **Target**            | ultra_jobsintel.silver.cutshort_jobs |
+# MAGIC | **Source**            | prod_jobsintel.bronze.raw_cutshort_jobs            |
+# MAGIC | **Target**            | prod_jobsintel.silver.cutshort_jobs |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -20,7 +20,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 8th 2026| Yateesh Chandra  | Created Initial Version|
+# MAGIC | November 8th 2026| Sahithi Gudivada  | Created Initial Version|
 # MAGIC
 
 # COMMAND ----------
@@ -33,9 +33,9 @@ from pyspark.sql.window import Window
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables and Dataframes
-target_table = "ultra_jobsintel.silver.cutshort_jobs"
-source_cutshort_df = spark.table("ultra_jobsintel.bronze.raw_cutshort_jobs")
-target_cutshort_df = spark.table("ultra_jobsintel.silver.cutshort_jobs")
+target_table = "prod_jobsintel.silver.cutshort_jobs"
+source_cutshort_df = spark.table("prod_jobsintel.bronze.raw_cutshort_jobs")
+target_cutshort_df = spark.table("prod_jobsintel.silver.cutshort_jobs")
 
 window_spec = Window.partitionBy("JOB_ID") \
                 .orderBy(col("POSTED_AT").desc()) \

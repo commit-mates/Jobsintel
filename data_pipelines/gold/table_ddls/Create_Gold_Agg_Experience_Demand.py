@@ -9,13 +9,13 @@
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra | Creating the Table : gold.agg_experience_demand |
+# MAGIC | November 30th 2026| Sahithi Gudivada | Creating the Table : gold.agg_experience_demand |
 
 # COMMAND ----------
 
 # DBTITLE 1,Create Gold Agg_Experience_Demand Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_experience_demand (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.gold.agg_experience_demand (
         YEAR INT COMMENT 'Calendar year of the job posting (from POSTED_DT)',
         MONTH INT COMMENT 'Calendar month of the job posting (from POSTED_DT)',
         JOB_CATEGORY STRING COMMENT 'Job category; Uncategorized when the portal does not provide one',

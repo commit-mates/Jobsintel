@@ -8,7 +8,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Append               |
 # MAGIC | **Source**            | Scraping Freshersworld             |
@@ -20,9 +20,9 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | June 9th 2026| Yateesh Chandra  | Created Initial Version|
-# MAGIC | November 5th 2026| Yateesh Chandra  | Migrated Catalog and store entire raw payload |
-# MAGIC | November 12th 2026| Yateesh Chandra  | Introduced Job_Id and Job_Url |
+# MAGIC | June 9th 2026| Sahithi Gudivada  | Created Initial Version|
+# MAGIC | November 5th 2026| Sahithi Gudivada  | Migrated Catalog and store entire raw payload |
+# MAGIC | November 12th 2026| Sahithi Gudivada  | Introduced Job_Id and Job_Url |
 
 # COMMAND ----------
 
@@ -217,4 +217,4 @@ freshersworld_df = spark.createDataFrame(
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-freshersworld_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_freshersworld_jobs")
+freshersworld_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_freshersworld_jobs")

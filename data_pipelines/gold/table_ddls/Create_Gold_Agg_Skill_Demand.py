@@ -9,13 +9,13 @@
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra | Creating the Table : gold.agg_skill_demand |
+# MAGIC | November 30th 2026| Sahithi Gudivada | Creating the Table : gold.agg_skill_demand |
 
 # COMMAND ----------
 
 # DBTITLE 1,Create Gold Agg_Skill_Demand Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_skill_demand (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.gold.agg_skill_demand (
         SKILL_KEY BIGINT COMMENT 'xxhash64 of the lower-trimmed skill name - one value PER SKILL (differs from silver.dim_job_skill.SKILL_KEY which is per posting)',
         SKILL_NAME STRING COMMENT 'Standardised technical skill',
         SKILL_CATEGORY STRING COMMENT 'Placeholder - skills taxonomy not yet available in the pipeline',

@@ -8,11 +8,11 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
-# MAGIC | **Source**            | ultra_jobsintel.bronze.raw_joinsaarthi_jobs            |
-# MAGIC | **Target**            | ultra_jobsintel.silver.joinsaarthi_jobs |
+# MAGIC | **Source**            | prod_jobsintel.bronze.raw_joinsaarthi_jobs            |
+# MAGIC | **Target**            | prod_jobsintel.silver.joinsaarthi_jobs |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -20,7 +20,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 21st 2026| Yateesh Chandra  | Created Initial Version|
+# MAGIC | November 21st 2026| Sahithi Gudivada  | Created Initial Version|
 # MAGIC
 
 # COMMAND ----------
@@ -33,9 +33,9 @@ import re
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables and Dataframes
-target_table = "ultra_jobsintel.silver.joinsaarthi_jobs"
-source_joinsaarthi_df = spark.table("ultra_jobsintel.bronze.raw_joinsaarthi_jobs")
-target_joinsaarthi_df = spark.table("ultra_jobsintel.silver.joinsaarthi_jobs")
+target_table = "prod_jobsintel.silver.joinsaarthi_jobs"
+source_joinsaarthi_df = spark.table("prod_jobsintel.bronze.raw_joinsaarthi_jobs")
+target_joinsaarthi_df = spark.table("prod_jobsintel.silver.joinsaarthi_jobs")
 max_load_dt = target_joinsaarthi_df.select(max(col('BD_UPDATE_DT_TM'))).collect()[0][0]
 
 # COMMAND ----------

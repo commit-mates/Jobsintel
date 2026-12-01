@@ -9,13 +9,13 @@
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra | Creating the Table : gold.agg_salary_trends |
+# MAGIC | November 30th 2026| Sahithi Gudivada | Creating the Table : gold.agg_salary_trends |
 
 # COMMAND ----------
 
 # DBTITLE 1,Create Gold Agg_Salary_Trends Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_salary_trends (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.gold.agg_salary_trends (
         YEAR INT COMMENT 'Calendar year of the job posting (from POSTED_DT)',
         MONTH INT COMMENT 'Calendar month of the job posting (from POSTED_DT)',
         JOB_ROLE_KEY BIGINT COMMENT 'xxhash64 of the normalised job title - no role dimension exists in Silver yet',

@@ -9,13 +9,13 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Creating the Table : silver.dim_job_skill |
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Creating the Table : silver.dim_job_skill |
 
 # COMMAND ----------
 
 # DBTITLE 1,Create Silver Dim_Job_Skill Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.dim_job_skill (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.dim_job_skill (
         SKILL_KEY BIGINT COMMENT 'Surrogate key: xxhash64 of source_id|job_id|skill_name - deterministic across loads',
         JOB_ID STRING COMMENT 'Native job ID from the source portal',
         SOURCE_ID INT COMMENT 'Origin portal (maps to silver.dim_source.SOURCE_ID)',

@@ -8,7 +8,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Append               |
 # MAGIC | **Source**            | JoinSaarthi API             |
@@ -20,7 +20,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 6th 2026| Yateesh Chandra  |Created Initial Version|
+# MAGIC | November 6th 2026| Sahithi Gudivada  |Created Initial Version|
 
 # COMMAND ----------
 
@@ -79,4 +79,4 @@ joinsaarthi_df = spark.createDataFrame(val,schema = ['PAYLOAD']) \
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-joinsaarthi_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_joinsaarthi_jobs")
+joinsaarthi_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_joinsaarthi_jobs")

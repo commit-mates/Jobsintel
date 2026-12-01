@@ -8,11 +8,11 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
-# MAGIC | **Source**            | ultra_jobsintel.bronze.raw_apna_jobs            |
-# MAGIC | **Target**            | ultra_jobsintel.silver.apna_jobs |
+# MAGIC | **Source**            | prod_jobsintel.bronze.raw_apna_jobs            |
+# MAGIC | **Target**            | prod_jobsintel.silver.apna_jobs |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -20,8 +20,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 7th 2026| Yateesh Chandra  | Created Initial Version|
-# MAGIC | November 12th 2026| Yateesh Chandra  | Included Incremental Load Filter|
+# MAGIC | November 7th 2026| Sahithi Gudivada  | Created Initial Version|
+# MAGIC | November 12th 2026| Sahithi Gudivada  | Included Incremental Load Filter|
 # MAGIC
 
 # COMMAND ----------
@@ -33,9 +33,9 @@ from pyspark.sql.types import *
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables and Dataframes
-target_table = "ultra_jobsintel.silver.apna_jobs"
-source_apna_df = spark.table("ultra_jobsintel.bronze.raw_apna_jobs")
-target_apna_df = spark.table("ultra_jobsintel.silver.apna_jobs")
+target_table = "prod_jobsintel.silver.apna_jobs"
+source_apna_df = spark.table("prod_jobsintel.bronze.raw_apna_jobs")
+target_apna_df = spark.table("prod_jobsintel.silver.apna_jobs")
 max_load_dt = target_apna_df.select(max(col('BD_UPDATE_DT_TM'))).collect()[0][0]
 
 # COMMAND ----------

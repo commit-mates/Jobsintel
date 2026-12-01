@@ -9,13 +9,13 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Creating the Table : silver.unstop_jobs |
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Creating the Table : silver.unstop_jobs |
 
 # COMMAND ----------
 
 # DBTITLE 1,Create Silver Unstop Jobs Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.unstop_jobs (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.unstop_jobs (
         JOB_ID BIGINT COMMENT 'Unique identifier assigned to each job posting',
         JOB_TITLE STRING COMMENT 'Title or designation of the job',
         DESCRIPTION STRING COMMENT 'Detailed description of the job responsibilities, requirements, and role expectations',

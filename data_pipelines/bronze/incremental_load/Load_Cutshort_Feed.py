@@ -8,11 +8,11 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Append               |
 # MAGIC | **Source**            | Scraping Cutshort             |
-# MAGIC | **Target**            | ultra_jobsintel.bronze.raw_cutshort_jobs |
+# MAGIC | **Target**            | prod_jobsintel.bronze.raw_cutshort_jobs |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -20,8 +20,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | June 18th 2026| Yateesh Chandra  | Created Initial Version|
-# MAGIC | November 5th 2026| Yateesh Chandra  | Changed the Data Payload and catalog|
+# MAGIC | June 18th 2026| Sahithi Gudivada  | Created Initial Version|
+# MAGIC | November 5th 2026| Sahithi Gudivada  | Changed the Data Payload and catalog|
 
 # COMMAND ----------
 
@@ -165,4 +165,4 @@ refined_cutshort_df = cutshort_df.filter("payload:headline is not null")
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-refined_cutshort_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_cutshort_jobs")
+refined_cutshort_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_cutshort_jobs")

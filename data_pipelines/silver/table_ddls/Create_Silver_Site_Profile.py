@@ -9,14 +9,14 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Creating the Table : silver.site_profile |
-# MAGIC | December 1st 2026 | Yateesh Chandra  | Added LATITUDE / LONGITUDE and PINCODE columns|
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Creating the Table : silver.site_profile |
+# MAGIC | December 1st 2026 | Sahithi Gudivada  | Added LATITUDE / LONGITUDE and PINCODE columns|
 
 # COMMAND ----------
 
 # DBTITLE 1,Create Silver Site_Profile Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.site_profile (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.site_profile (
         LOCATION_KEY STRING COMMENT 'Surrogate key: MD5 of the normalised city|state|country, or of the raw location text when no structured parts exist',
         CITY STRING COMMENT 'City where the job is located',
         STATE STRING COMMENT 'State where the job is located',

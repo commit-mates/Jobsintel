@@ -9,11 +9,11 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
 # MAGIC | **Source**            | Manual seed values (JP-8) |
-# MAGIC | **Target**            | ultra_jobsintel.silver.dim_source |
+# MAGIC | **Target**            | prod_jobsintel.silver.dim_source |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -21,7 +21,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version (moved source types out of adhoc/on-demand into silver, JP-8) |
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Created Initial Version (moved source types out of adhoc/on-demand into silver, JP-8) |
 
 # COMMAND ----------
 
@@ -33,7 +33,7 @@ from datetime import datetime
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Target and Seed Dataframe
-target_table = "ultra_jobsintel.silver.dim_source"
+target_table = "prod_jobsintel.silver.dim_source"
 source_values = [
     (1, "Apna",          True, datetime(2026, 5, 30), datetime(2026, 5, 30)),
     (2, "Freshersworld", True, datetime(2026, 6, 3), datetime(2026, 6, 3)),
@@ -61,4 +61,4 @@ dim_source_df = spark.createDataFrame(source_values, schema)
 # COMMAND ----------
 
 # DBTITLE 1,Appending the Data into tables
-dim_source_df.write.mode("append").saveAsTable("ultra_jobsintel.silver.dim_source")
+dim_source_df.write.mode("append").saveAsTable("prod_jobsintel.silver.dim_source")
