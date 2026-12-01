@@ -1,9 +1,11 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Create_Gold_Agg_Salary_Trends
-# MAGIC
-# MAGIC **Jira:** [JP-15 – Build Table: Aggregated Salary Trends in Gold Layer](https://yateed1437.atlassian.net/browse/JP-15)
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
@@ -12,8 +14,6 @@
 # COMMAND ----------
 
 # DBTITLE 1,Create Gold Agg_Salary_Trends Table
-spark.sql("CREATE SCHEMA IF NOT EXISTS ultra_jobsintel.gold")
-
 spark.sql("""
     CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_salary_trends (
         YEAR INT COMMENT 'Calendar year of the job posting (from POSTED_DT)',
