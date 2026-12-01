@@ -1,26 +1,11 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Create Silver Table: fact_jobs (DDL)
 # MAGIC %md
 # MAGIC # Create Silver Table: fact_jobs
-# MAGIC
-# MAGIC DDL for SCD Type 2 job fact table combining deduped, normalized jobs from all sources. Includes SCD2 technical columns (effective_start_date, effective_end_date), surrogate key, and mappings for missing fields.
-# MAGIC
-
-# COMMAND ----------
-
-# DBTITLE 1,Fact table SCD2 and assumptions
-# MAGIC %md
-# MAGIC -- Columns may differ by source, mapping/bridging in ETL (see Load notebook for logic).
-# MAGIC -- Assumptions/notes: 
-# MAGIC -- * job_id is not globally unique, SCD2 applied by job_id+company_sk+site_profile_sk
-# MAGIC -- * company_sk and site_profile_sk are FKs to dims
-# MAGIC -- * job_category may be missing for some sources, derive/null
-# MAGIC -- * location will be normalized to site_profile table and string
-# MAGIC -- * skills array comes from job_skill bridge table (created in silver earlier)
-# MAGIC -- * All date/datetime fields timezone-naive (UTC expected)
-# MAGIC -- * SCD2: is_current = true for current record, false for historical; effective_end_date null means current
-# MAGIC -- * Surrogate keys (sk) for joins in gold layer
-# MAGIC
 
 # COMMAND ----------
 

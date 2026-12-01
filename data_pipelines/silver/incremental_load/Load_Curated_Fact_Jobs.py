@@ -1,16 +1,26 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Load curated fact_jobs (SCD2 logic)
 # MAGIC %md
-# MAGIC # Load Curated Fact Jobs (SCD Type 2)
+# MAGIC # Load Curated Fact Jobs
+# MAGIC | Metadata | Detail |
+# MAGIC |-----------------------|----------------------|
+# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Business Logic By** | Yateesh Chandra      |
+# MAGIC | **Load Strategy**     | Upsert               |
+# MAGIC | **Source**            | all silver source tables |
+# MAGIC | **Target**            | ultra_jobsintel.silver.fact_jobs |
 # MAGIC
-# MAGIC Transform, deduplicate, and upsert unioned jobs from all portals. Implements SCD Type 2 (business key: SOURCE_ID + JOB_ID; a change in any tracked attribute - title, salary, status, dates, skills, company or location key - closes the current version and inserts a new one).
+# MAGIC ---
 # MAGIC
-# MAGIC Acceptance criteria (JP-11):
-# MAGIC - Each job occurrence is captured as a version when significant attributes change (title, salary, etc).
-# MAGIC - All source data mapped to target, with missing values handled per-column.
-# MAGIC - Upsert logic via mergeInto using effective_start_date, effective_end_date, is_current.
-# MAGIC - Batch ETL; supports incremental loads using BD_CREATE_DT_TM/BD_UPDATE_DT_TM filters on sources.
-# MAGIC - Null/unknowns explicitly handled.
+# MAGIC ### History
+# MAGIC
+# MAGIC | Date         | Modified By      | Change Log             |
+# MAGIC |--------------|------------------|------------------------|
+# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version|
 # MAGIC
 
 # COMMAND ----------
@@ -37,17 +47,12 @@ source_dfs = {
 target_fact_jobs_df = spark.table(target_table)
 max_load_dt = target_fact_jobs_df.select(max(col("BD_UPDATE_DT_TM"))).collect()[0][0]
 
-# Change capture: also re-process rows whose source record was UPDATED since the last load,
-# so attribute changes flow into fact_jobs as new SCD2 versions.
 incremental_cutoff = coalesce(lit(max_load_dt), lit("2001-01-01 00:00:00").cast("timestamp"))
 incremental_filter = greatest(col("BD_CREATE_DT_TM"), col("BD_UPDATE_DT_TM")) > incremental_cutoff
 
 # COMMAND ----------
 
 # DBTITLE 1,Transform the Source Data - One Normalised Frame per Portal
-# COMPANY_KEY / LOCATION_KEY are derived with the SAME rules as dim_company (JP-27) and
-# site_profile, so fact rows join cleanly to the dimensions.
-
 apna_fact_df = (
     source_dfs["apna"]
     .filter(incremental_filter)
@@ -55,7 +60,6 @@ apna_fact_df = (
         lit(1).alias("SOURCE_ID"),
         col("JOB_ID").cast("string").alias("JOB_ID"),
         md5(lower(trim(col("ORGANIZATION_NAME")))).alias("COMPANY_KEY"),
-        # apna carries no country column - same 'India' assumption as site_profile
         md5(concat_ws("|", lower(trim(coalesce(col("ADDR_CITY_NAME"), lit("")))), lower(trim(coalesce(col("ADDR_STATE"), lit("")))), lit("india"))).alias("LOCATION_KEY"),
         trim(col("JOB_TITLE")).alias("JOB_TITLE"),
         trim(col("JOB_TYPE")).alias("JOB_TYPE"),
@@ -113,7 +117,12 @@ freshersworld_fact_df = (
         col("JOB_ID").cast("string").alias("JOB_ID"),
         md5(lower(trim(col("ORGANIZATION_NAME")))).alias("COMPANY_KEY"),
         # site_profile explodes JOB_LOCATION; the fact row keys on the FIRST location (known gap)
-        md5(lower(trim(element_at(col("JOB_LOCATION"), 1)))).alias("LOCATION_KEY"),
+        md5(concat_ws(
+            "|",
+            lower(trim(coalesce(nullif(trim(element_at(col("JOB_LOCATION"), 1).address.addressLocality), lit("NA")), lit("")))),
+            lower(trim(coalesce(nullif(trim(element_at(col("JOB_LOCATION"), 1).address.addressRegion), lit("NA")), lit("")))),
+            lower(trim(coalesce(nullif(trim(element_at(col("JOB_LOCATION"), 1).address.addressCountry), lit("NA")), lit("")))),
+        )).alias("LOCATION_KEY"),
         trim(col("JOB_TITLE")).alias("JOB_TITLE"),
         trim(col("EMPLOYMENT_TYPE")).alias("JOB_TYPE"),
         lit(None).cast("string").alias("JOB_CATEGORY"),
@@ -236,14 +245,8 @@ fact_src_df = (
     .unionByName(unstop_fact_df)
 )
 
-# SCD2 business key: SOURCE_ID + JOB_ID (JOB_ID is not unique across portals).
-# If several source records for the same business key arrive in one batch,
-# only the NEWEST (by source BD_UPDATE_DT_TM) is versioned - known simplification.
 batch_rank = Window.partitionBy("SOURCE_ID", "JOB_ID").orderBy(col("SRC_BD_UPDATE_DT_TM").desc())
 
-# Significant attributes tracked for change detection (JP-11): company, location,
-# title, type, category, work mode, status, dates, salary, experience, openings, URL, skills.
-# JOB_KEY = xxhash64(SOURCE_ID | JOB_ID | tracked attributes) -> a distinct JOB_KEY is a NEW VERSION.
 version_attrs = concat_ws(
     "|",
     coalesce(col("COMPANY_KEY"), lit("")),
@@ -282,10 +285,6 @@ fact_curated_df = (
 # COMMAND ----------
 
 # DBTITLE 1,SCD2 Merge Step 1 - Close Outdated Current Versions
-# Step 1 of the SCD2 upsert: for business keys whose tracked attributes changed
-# (different JOB_KEY), close the currently-open version. Runs BEFORE the insert merge
-# so the new version is inserted right after the old one is closed. Idempotent: a
-# re-run of an unchanged batch matches nothing (same JOB_KEY / already closed).
 fact_curated_df \
     .mergeInto(
         target_table,
@@ -306,8 +305,6 @@ fact_curated_df \
 # COMMAND ----------
 
 # DBTITLE 1,SCD2 Merge Step 2 - Insert New Versions
-# Step 2 of the SCD2 upsert: insert versions that do not exist yet
-# (initial load and new attribute versions alike).
 fact_curated_df \
     .mergeInto(
         target_table,
@@ -324,7 +321,6 @@ target_fact_jobs_df = spark.table(target_table)
 print(f"fact_jobs rows: {target_fact_jobs_df.count()}")
 print(f"distinct business keys: {target_fact_jobs_df.select('SOURCE_ID', 'JOB_ID').distinct().count()}")
 
-# SCD2 invariant: every business key must have EXACTLY one IS_CURRENT version.
 broken_keys = (
     target_fact_jobs_df
     .groupBy("SOURCE_ID", "JOB_ID")
@@ -334,7 +330,6 @@ broken_keys = (
 )
 print(f"business keys without exactly one current version: {broken_keys}")
 
-# Closed versions must have EFFECTIVE_END_TS set; current versions must not.
 bad_versions = target_fact_jobs_df.filter(
     (col("IS_CURRENT") & col("EFFECTIVE_END_TS").isNotNull())
     | (~col("IS_CURRENT") & col("EFFECTIVE_END_TS").isNull())
