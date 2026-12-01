@@ -117,4 +117,4 @@ jobcliff_df = spark.createDataFrame(val,schema = ['PAYLOAD']) \
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-jobcliff_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_jobcliff_jobs")
+jobcliff_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_jobcliff_jobs")

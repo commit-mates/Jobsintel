@@ -12,8 +12,8 @@
 # MAGIC | **Created By** | Sahithi Gudivada |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy** | Full refresh |
-# MAGIC | **Source** | <ul> <li> ultra_jobsintel.silver.dim_job_skill <li> ultra_jobsintel.silver.fact_jobs </ul>|
-# MAGIC | **Target** | ultra_jobsintel.gold.agg_skill_demand |
+# MAGIC | **Source** | <ul> <li> prod_jobsintel.silver.dim_job_skill <li> prod_jobsintel.silver.fact_jobs </ul>|
+# MAGIC | **Target** | prod_jobsintel.gold.agg_skill_demand |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -32,14 +32,14 @@ from pyspark.sql.window import Window
 # COMMAND ----------
 
 # DBTITLE 1,Aggregate and Load (Full Refresh)
-target_table = "ultra_jobsintel.gold.agg_skill_demand"
+target_table = "prod_jobsintel.gold.agg_skill_demand"
 
 fact_df = (
-    spark.table("ultra_jobsintel.silver.fact_jobs")
+    spark.table("prod_jobsintel.silver.fact_jobs")
     .filter(col("IS_CURRENT") & col("POSTED_DT").isNotNull())
 )
 skills_df = (
-    spark.table("ultra_jobsintel.silver.dim_job_skill")
+    spark.table("prod_jobsintel.silver.dim_job_skill")
     .filter(col("SKILL_NAME").isNotNull() & (trim(col("SKILL_NAME")) != ""))
 )
 

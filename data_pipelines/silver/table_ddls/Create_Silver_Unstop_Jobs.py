@@ -15,7 +15,7 @@
 
 # DBTITLE 1,Create Silver Unstop Jobs Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.unstop_jobs (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.unstop_jobs (
         JOB_ID BIGINT COMMENT 'Unique identifier assigned to each job posting',
         JOB_TITLE STRING COMMENT 'Title or designation of the job',
         DESCRIPTION STRING COMMENT 'Detailed description of the job responsibilities, requirements, and role expectations',

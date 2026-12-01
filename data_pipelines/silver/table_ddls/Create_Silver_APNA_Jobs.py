@@ -13,7 +13,7 @@
 # COMMAND ----------
 
 spark.sql("""
-        CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.apna_jobs (
+        CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.apna_jobs (
             JOB_ID BIGINT COMMENT 'Job ID from APNA',
             JOB_TITLE STRING COMMENT 'Title of the Job',
             DESCRIPTION STRING COMMENT 'Description of the Job',

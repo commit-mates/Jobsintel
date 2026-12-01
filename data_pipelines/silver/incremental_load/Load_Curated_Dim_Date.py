@@ -13,7 +13,7 @@
 # MAGIC | **Business Logic By** | Yateesh Chandra  |
 # MAGIC | **Load Strategy**     | Upsert (SCD Type 1)  |
 # MAGIC | **Source**            | Calendar Data |
-# MAGIC | **Target**            | ultra_jobsintel.silver.dim_date |
+# MAGIC | **Target**            | prod_jobsintel.silver.dim_date |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -32,7 +32,7 @@ from pyspark.sql.types import *
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables
-target_table = "ultra_jobsintel.silver.dim_date"
+target_table = "prod_jobsintel.silver.dim_date"
 target_dim_date_df = spark.table(target_table)
 
 date_start = "2020-01-01"

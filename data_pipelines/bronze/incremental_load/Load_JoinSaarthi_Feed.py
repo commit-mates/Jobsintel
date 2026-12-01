@@ -79,4 +79,4 @@ joinsaarthi_df = spark.createDataFrame(val,schema = ['PAYLOAD']) \
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-joinsaarthi_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_joinsaarthi_jobs")
+joinsaarthi_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_joinsaarthi_jobs")

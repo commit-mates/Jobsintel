@@ -11,8 +11,8 @@
 # MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
-# MAGIC | **Source**            | ultra_jobsintel.bronze.raw_freshersworld_jobs            |
-# MAGIC | **Target**            | ultra_jobsintel.silver.freshersworld_jobs |
+# MAGIC | **Source**            | prod_jobsintel.bronze.raw_freshersworld_jobs            |
+# MAGIC | **Target**            | prod_jobsintel.silver.freshersworld_jobs |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -47,9 +47,9 @@ job_location_schema = ArrayType(
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables and Dataframes
-target_table = "ultra_jobsintel.silver.freshersworld_jobs"
-source_freshersworld_df = spark.table("ultra_jobsintel.bronze.raw_freshersworld_jobs")
-target_freshersworld_df = spark.table("ultra_jobsintel.silver.freshersworld_jobs")
+target_table = "prod_jobsintel.silver.freshersworld_jobs"
+source_freshersworld_df = spark.table("prod_jobsintel.bronze.raw_freshersworld_jobs")
+target_freshersworld_df = spark.table("prod_jobsintel.silver.freshersworld_jobs")
 
 # COMMAND ----------
 

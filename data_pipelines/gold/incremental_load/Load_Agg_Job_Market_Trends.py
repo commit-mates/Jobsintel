@@ -12,8 +12,8 @@
 # MAGIC | **Created By** | Sahithi Gudivada |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy** | Full refresh |
-# MAGIC | **Source** | ultra_jobsintel.silver.fact_jobs |
-# MAGIC | **Target** | ultra_jobsintel.gold.agg_job_market_trends |
+# MAGIC | **Source** | prod_jobsintel.silver.fact_jobs |
+# MAGIC | **Target** | prod_jobsintel.gold.agg_job_market_trends |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -31,10 +31,10 @@ from pyspark.sql.functions import *
 # COMMAND ----------
 
 # DBTITLE 1,Load
-target_table = "ultra_jobsintel.gold.agg_job_market_trends"
+target_table = "prod_jobsintel.gold.agg_job_market_trends"
 
 source = (
-    spark.table("ultra_jobsintel.silver.fact_jobs")
+    spark.table("prod_jobsintel.silver.fact_jobs")
     .filter(col("IS_CURRENT") == True)
 )
 
@@ -117,7 +117,7 @@ display(spark.table(target_table).orderBy(desc("YEAR"), desc("MONTH"), desc("TOT
 
 # DBTITLE 1,Business Questions
 g = spark.table(target_table)
-ds = spark.table("ultra_jobsintel.silver.dim_source").alias("ds")
+ds = spark.table("prod_jobsintel.silver.dim_source").alias("ds")
 
 # 1) How many jobs are posted every month? (latest 12 months)
 print("1) Jobs posted per month (latest 12):")

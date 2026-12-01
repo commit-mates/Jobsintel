@@ -11,8 +11,8 @@
 # MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
-# MAGIC | **Source**            | ultra_jobsintel.bronze.raw_unstop_jobs            |
-# MAGIC | **Target**            | ultra_jobsintel.silver.unstop_jobs |
+# MAGIC | **Source**            | prod_jobsintel.bronze.raw_unstop_jobs            |
+# MAGIC | **Target**            | prod_jobsintel.silver.unstop_jobs |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -62,9 +62,9 @@ filter_schema = ArrayType(
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables and Dataframes
-target_table = "ultra_jobsintel.silver.unstop_jobs"
-source_unstop_df = spark.table("ultra_jobsintel.bronze.raw_unstop_jobs")
-target_unstop_df = spark.table("ultra_jobsintel.silver.unstop_jobs")
+target_table = "prod_jobsintel.silver.unstop_jobs"
+source_unstop_df = spark.table("prod_jobsintel.bronze.raw_unstop_jobs")
+target_unstop_df = spark.table("prod_jobsintel.silver.unstop_jobs")
 max_load_dt = target_unstop_df.select(max(col('BD_UPDATE_DT_TM'))).collect()[0][0]
 
 # COMMAND ----------
@@ -242,4 +242,4 @@ unstop_curated_df \
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC SELECT COUNT(1) FROM ultra_jobsintel.silver.unstop_jobs
+# MAGIC SELECT COUNT(1) FROM prod_jobsintel.silver.unstop_jobs

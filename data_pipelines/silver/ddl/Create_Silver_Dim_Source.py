@@ -11,13 +11,13 @@
 # MAGIC |-----------------------|----------------------------------|
 # MAGIC | **Created By**        | Sahithi Gudivada                  |
 # MAGIC | **Business Logic By** | Yateesh Chandra                  |
-# MAGIC | **Target Table**             | ultra_jobsintel.silver.dim_source |
+# MAGIC | **Target Table**             | prod_jobsintel.silver.dim_source |
 
 # COMMAND ----------
 
 # DBTITLE 1,Create dim_source Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.dim_source (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.dim_source (
         SOURCE_ID     INT     NOT NULL COMMENT 'Surrogate key of the source dimension',
         SOURCE_TYPE   STRING  NOT NULL COMMENT 'Name of the job-portal source (e.g. Apna, Cutshort)',
         IS_ACTIVE     BOOLEAN NOT NULL COMMENT 'Whether the source is active for ingestion',

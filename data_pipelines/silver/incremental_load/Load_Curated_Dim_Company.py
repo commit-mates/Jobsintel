@@ -12,8 +12,8 @@
 # MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy**     | Upsert (SCD Type 1)  |
-# MAGIC | **Source**            | ultra_jobsintel.silver.{apna, cutshort, freshersworld, jobcliff, joinsaarthi, unstop}_jobs |
-# MAGIC | **Target**            | ultra_jobsintel.silver.dim_company |
+# MAGIC | **Source**            | prod_jobsintel.silver.{apna, cutshort, freshersworld, jobcliff, joinsaarthi, unstop}_jobs |
+# MAGIC | **Target**            | prod_jobsintel.silver.dim_company |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -33,15 +33,15 @@ from pyspark.sql.types import *
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables and Dataframes
-target_table = "ultra_jobsintel.silver.dim_company"
+target_table = "prod_jobsintel.silver.dim_company"
 
 source_dfs = {
-    "apna":          spark.table("ultra_jobsintel.silver.apna_jobs"),
-    "cutshort":      spark.table("ultra_jobsintel.silver.cutshort_jobs"),
-    "freshersworld": spark.table("ultra_jobsintel.silver.freshersworld_jobs"),
-    "jobcliff":      spark.table("ultra_jobsintel.silver.jobcliff_jobs"),
-    "joinsaarthi":   spark.table("ultra_jobsintel.silver.joinsaarthi_jobs"),
-    "unstop":        spark.table("ultra_jobsintel.silver.unstop_jobs"),
+    "apna":          spark.table("prod_jobsintel.silver.apna_jobs"),
+    "cutshort":      spark.table("prod_jobsintel.silver.cutshort_jobs"),
+    "freshersworld": spark.table("prod_jobsintel.silver.freshersworld_jobs"),
+    "jobcliff":      spark.table("prod_jobsintel.silver.jobcliff_jobs"),
+    "joinsaarthi":   spark.table("prod_jobsintel.silver.joinsaarthi_jobs"),
+    "unstop":        spark.table("prod_jobsintel.silver.unstop_jobs"),
 }
 
 target_dim_company_df = spark.table(target_table)

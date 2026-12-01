@@ -217,4 +217,4 @@ freshersworld_df = spark.createDataFrame(
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-freshersworld_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_freshersworld_jobs")
+freshersworld_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_freshersworld_jobs")

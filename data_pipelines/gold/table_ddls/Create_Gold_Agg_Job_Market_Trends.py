@@ -15,7 +15,7 @@
 
 # DBTITLE 1,Create Gold Agg_Job_Market_Trends Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_job_market_trends (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.gold.agg_job_market_trends (
         YEAR INT COMMENT 'Calendar year of the job posting (from POSTED_DT)',
         MONTH INT COMMENT 'Calendar month of the job posting (from POSTED_DT)',
         SOURCE_TYPE INT COMMENT 'Source portal (maps to silver.dim_source.SOURCE_ID)',

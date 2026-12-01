@@ -12,8 +12,8 @@
 # MAGIC | **Created By** | Sahithi Gudivada |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy** | Full refresh |
-# MAGIC | **Source** | <ul> <li>ultra_jobsintel.silver.fact_jobs <li >ultra_jobsintel.silver.site_profile </ul>|
-# MAGIC | **Target** | ultra_jobsintel.gold.agg_location_hiring |
+# MAGIC | **Source** | <ul> <li>prod_jobsintel.silver.fact_jobs <li >prod_jobsintel.silver.site_profile </ul>|
+# MAGIC | **Target** | prod_jobsintel.gold.agg_location_hiring |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -31,14 +31,14 @@ from pyspark.sql.functions import *
 # COMMAND ----------
 
 # DBTITLE 1,Aggregate and Load (Full Refresh)
-target_table = "ultra_jobsintel.gold.agg_location_hiring"
+target_table = "prod_jobsintel.gold.agg_location_hiring"
 
 fact_df = (
-    spark.table("ultra_jobsintel.silver.fact_jobs")
+    spark.table("prod_jobsintel.silver.fact_jobs")
     .filter(col("IS_CURRENT") & col("POSTED_DT").isNotNull())
 )
 site_df = (
-    spark.table("ultra_jobsintel.silver.site_profile")
+    spark.table("prod_jobsintel.silver.site_profile")
     .select(
         col("LOCATION_KEY").alias("SP_LOCATION_KEY"),
         coalesce(nullif(trim(col("CITY")), lit("")), lit("Unknown")).alias("CITY"),

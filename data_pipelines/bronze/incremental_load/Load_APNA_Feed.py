@@ -71,4 +71,4 @@ apna_df = spark.createDataFrame(val,schema = ['PAYLOAD']) \
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-apna_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_apna_jobs")
+apna_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_apna_jobs")

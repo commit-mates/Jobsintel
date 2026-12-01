@@ -16,7 +16,7 @@
 
 # DBTITLE 1,Create Silver Dim_Company Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.dim_company (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.dim_company (
         COMPANY_KEY STRING COMMENT 'Surrogate key: MD5 hash of the normalised company name (lower-case, trimmed)',
         SOURCE_ID INT COMMENT 'Origin portal (maps to silver.dim_source.SOURCE_ID)',
         COMPANY_ID STRING COMMENT 'Native company/organisation ID from the source portal',

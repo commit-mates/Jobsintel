@@ -15,7 +15,7 @@
 
 # DBTITLE 1,Create Gold Agg_Job_Portal_Performance Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_job_portal_performance (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.gold.agg_job_portal_performance (
         SOURCE_NAME STRING COMMENT 'Portal name from silver.dim_source.SOURCE_TYPE',
         YEAR INT COMMENT 'Calendar year of the job posting (from POSTED_DT)',
         MONTH INT COMMENT 'Calendar month of the job posting (from POSTED_DT)',

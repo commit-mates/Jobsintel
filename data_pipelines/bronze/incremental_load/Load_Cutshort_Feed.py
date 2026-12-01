@@ -12,7 +12,7 @@
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Append               |
 # MAGIC | **Source**            | Scraping Cutshort             |
-# MAGIC | **Target**            | ultra_jobsintel.bronze.raw_cutshort_jobs |
+# MAGIC | **Target**            | prod_jobsintel.bronze.raw_cutshort_jobs |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -165,4 +165,4 @@ refined_cutshort_df = cutshort_df.filter("payload:headline is not null")
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-refined_cutshort_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_cutshort_jobs")
+refined_cutshort_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_cutshort_jobs")

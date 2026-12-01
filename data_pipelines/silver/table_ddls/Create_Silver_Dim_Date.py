@@ -15,7 +15,7 @@
 
 # DBTITLE 1,Create Silver Dim_Date Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.dim_date (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.dim_date (
         DATE_KEY INT COMMENT 'Surrogate date key in yyyymmdd format, e.g. 20261106',
         FULL_DATE DATE COMMENT 'Calendar date',
         DAY_OF_WEEK STRING COMMENT 'Day name of the week, e.g. Monday',

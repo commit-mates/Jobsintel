@@ -13,7 +13,7 @@
 # COMMAND ----------
 
 spark.sql("""
-    CREATE TABLE ultra_jobsintel.silver.cutshort_jobs (
+    CREATE TABLE prod_jobsintel.silver.cutshort_jobs (
         JOB_ID STRING COMMENT 'Unique identifier for the job',
         JOB_TITLE STRING COMMENT 'Job title',
         DESCRIPTION STRING COMMENT 'Job description',

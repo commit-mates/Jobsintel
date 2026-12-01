@@ -117,4 +117,4 @@ unstop_df = spark.createDataFrame(payload_list, schema = ['PAYLOAD']) \
 # COMMAND ----------
 
 # DBTITLE 1,Appending the data into Target Table
-unstop_df.write.mode("append").saveAsTable("ultra_jobsintel.bronze.raw_unstop_jobs")
+unstop_df.write.mode("append").saveAsTable("prod_jobsintel.bronze.raw_unstop_jobs")

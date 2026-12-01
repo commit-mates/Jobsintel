@@ -11,7 +11,7 @@
 
 # DBTITLE 1,Create Silver Fact_Jobs Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.silver.fact_jobs (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.silver.fact_jobs (
         JOB_KEY BIGINT COMMENT 'Version surrogate key: xxhash64 of SOURCE_ID|JOB_ID|tracked attributes - one value per SCD2 version',
         SOURCE_ID INT COMMENT 'Origin portal (maps to silver.dim_source.SOURCE_ID); business key together with JOB_ID',
         JOB_ID STRING COMMENT 'Native job ID from the source portal',

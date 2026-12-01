@@ -12,8 +12,8 @@
 # MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy**     | Upsert (SCD Type 1)  |
-# MAGIC | **Source**            | ultra_jobsintel.silver.{cutshort, jobcliff, unstop}_jobs (JOB_SKILLS arrays) |
-# MAGIC | **Target**            | ultra_jobsintel.silver.dim_job_skill |
+# MAGIC | **Source**            | prod_jobsintel.silver.{cutshort, jobcliff, unstop}_jobs (JOB_SKILLS arrays) |
+# MAGIC | **Target**            | prod_jobsintel.silver.dim_job_skill |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -32,12 +32,12 @@ from pyspark.sql.types import *
 # COMMAND ----------
 
 # DBTITLE 1,Initialize Variables and Dataframes
-target_table = "ultra_jobsintel.silver.dim_job_skill"
+target_table = "prod_jobsintel.silver.dim_job_skill"
 
 source_dfs = {
-    "unstop":   spark.table("ultra_jobsintel.silver.unstop_jobs"),
-    "jobcliff": spark.table("ultra_jobsintel.silver.jobcliff_jobs"),
-    "cutshort": spark.table("ultra_jobsintel.silver.cutshort_jobs"),
+    "unstop":   spark.table("prod_jobsintel.silver.unstop_jobs"),
+    "jobcliff": spark.table("prod_jobsintel.silver.jobcliff_jobs"),
+    "cutshort": spark.table("prod_jobsintel.silver.cutshort_jobs"),
 }
 
 target_dim_job_skill_df = spark.table(target_table)

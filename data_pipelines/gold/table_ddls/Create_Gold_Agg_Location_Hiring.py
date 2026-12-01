@@ -15,7 +15,7 @@
 
 # DBTITLE 1,Create Gold Agg_Location_Hiring Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_location_hiring (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.gold.agg_location_hiring (
         CITY STRING COMMENT 'City from silver.site_profile; Unknown when not resolvable',
         STATE STRING COMMENT 'State from silver.site_profile; Unknown when not resolvable',
         COUNTRY STRING COMMENT 'Country from silver.site_profile; Unknown when not resolvable',

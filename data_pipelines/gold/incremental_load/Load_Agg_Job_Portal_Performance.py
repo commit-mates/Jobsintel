@@ -12,8 +12,8 @@
 # MAGIC | **Created By** | Sahithi Gudivada |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy** | Full refresh |
-# MAGIC | **Source** | ultra_jobsintel.silver.fact_jobs + dim_source + the six curated silver.*_jobs tables (description flag) |
-# MAGIC | **Target** | ultra_jobsintel.gold.agg_job_portal_performance |
+# MAGIC | **Source** | prod_jobsintel.silver.fact_jobs + dim_source + the six curated silver.*_jobs tables (description flag) |
+# MAGIC | **Target** | prod_jobsintel.gold.agg_job_portal_performance |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -31,14 +31,14 @@ from pyspark.sql.functions import *
 # COMMAND ----------
 
 # DBTITLE 1,Aggregate
-target_table = "ultra_jobsintel.gold.agg_job_portal_performance"
+target_table = "prod_jobsintel.gold.agg_job_portal_performance"
 
 fact_df = (
-    spark.table("ultra_jobsintel.silver.fact_jobs")
+    spark.table("prod_jobsintel.silver.fact_jobs")
     .filter(col("IS_CURRENT") & col("POSTED_DT").isNotNull())
 )
 source_df = (
-    spark.table("ultra_jobsintel.silver.dim_source")
+    spark.table("prod_jobsintel.silver.dim_source")
     .select(col("SOURCE_ID").alias("DS_SOURCE_ID"), col("SOURCE_TYPE").alias("SOURCE_NAME"))
 )
 
@@ -53,7 +53,7 @@ curated_tables = [
 
 desc_dfs = [
     (
-        spark.table(f"ultra_jobsintel.silver.{tbl}")
+        spark.table(f"prod_jobsintel.silver.{tbl}")
         .select(
             col("JOB_ID").cast("string").alias("JOB_ID"),
             lit(source_id).alias("SOURCE_ID"),

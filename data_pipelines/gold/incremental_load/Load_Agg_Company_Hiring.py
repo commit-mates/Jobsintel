@@ -12,8 +12,8 @@
 # MAGIC | **Created By** | Sahithi Gudivada |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy** | Full refresh (INSERT OVERWRITE) |
-# MAGIC | **Source** | <ul><li> ultra_jobsintel.silver.fact_jobs <li> ultra_jobsintel.silver.dim_company</ul> |
-# MAGIC | **Target** | ultra_jobsintel.gold.agg_company_hiring |
+# MAGIC | **Source** | <ul><li> prod_jobsintel.silver.fact_jobs <li> prod_jobsintel.silver.dim_company</ul> |
+# MAGIC | **Target** | prod_jobsintel.gold.agg_company_hiring |
 # MAGIC
 # MAGIC ---
 # MAGIC
@@ -32,15 +32,15 @@ from pyspark.sql.functions import *
 
 # DBTITLE 1,Read Fact and company data
 
-target_table = "ultra_jobsintel.gold.agg_company_hiring"
+target_table = "prod_jobsintel.gold.agg_company_hiring"
 
 fact_df = (
-    spark.table("ultra_jobsintel.silver.fact_jobs")
+    spark.table("prod_jobsintel.silver.fact_jobs")
     .filter(col("IS_CURRENT") & col("POSTED_DT").isNotNull())
 )
 
 company_df = (
-    spark.table("ultra_jobsintel.silver.dim_company")
+    spark.table("prod_jobsintel.silver.dim_company")
     .select(
         col("COMPANY_KEY").alias("DC_COMPANY_KEY"),
         coalesce(nullif(trim(col("COMPANY_NAME")), lit("")), lit("Unknown")).alias("COMPANY_NAME"),

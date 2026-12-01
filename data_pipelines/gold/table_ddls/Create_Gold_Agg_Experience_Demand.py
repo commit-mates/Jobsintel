@@ -15,7 +15,7 @@
 
 # DBTITLE 1,Create Gold Agg_Experience_Demand Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_experience_demand (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.gold.agg_experience_demand (
         YEAR INT COMMENT 'Calendar year of the job posting (from POSTED_DT)',
         MONTH INT COMMENT 'Calendar month of the job posting (from POSTED_DT)',
         JOB_CATEGORY STRING COMMENT 'Job category; Uncategorized when the portal does not provide one',

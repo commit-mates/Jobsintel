@@ -15,7 +15,7 @@
 
 # DBTITLE 1,Create Gold Agg_Company_Hiring Table
 spark.sql("""
-    CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_company_hiring (
+    CREATE TABLE IF NOT EXISTS prod_jobsintel.gold.agg_company_hiring (
         COMPANY_KEY BIGINT COMMENT 'xxhash64 of silver.dim_company.COMPANY_KEY - the Silver key is a STRING md5, hashed to a BIGINT per this story schema',
         COMPANY_NAME STRING COMMENT 'Company name from silver.dim_company; Unknown when the fact row no longer matches a dimension row',
         YEAR INT COMMENT 'Calendar year of the job posting (from POSTED_DT)',
