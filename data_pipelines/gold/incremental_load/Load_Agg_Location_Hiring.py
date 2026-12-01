@@ -1,16 +1,18 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Load_Agg_Location_Hiring
 # MAGIC
-# MAGIC **Jira:** [JP-16 – Build Table: Aggregated Location Hiring in Gold Layer](https://yateed1437.atlassian.net/browse/JP-16)
-# MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
 # MAGIC | **Created By** | Yateesh Chandra |
-# MAGIC | **Business Logic By** | Yateesh Chandra (Jira story JP-16) |
-# MAGIC | **Load Strategy** | Full refresh (INSERT OVERWRITE) |
-# MAGIC | **Source** | ultra_jobsintel.silver.fact_jobs (current SCD2 versions) + ultra_jobsintel.silver.site_profile |
+# MAGIC | **Business Logic By** | Yateesh Chandra |
+# MAGIC | **Load Strategy** | Full refresh |
+# MAGIC | **Source** | <ul> <li>ultra_jobsintel.silver.fact_jobs <li >ultra_jobsintel.silver.site_profile </ul>|
 # MAGIC | **Target** | ultra_jobsintel.gold.agg_location_hiring |
 # MAGIC
 # MAGIC ---
@@ -23,9 +25,12 @@
 
 # COMMAND ----------
 
-# DBTITLE 1,Aggregate and Load (Full Refresh)
+# DBTITLE 1,Import Libraries
 from pyspark.sql.functions import *
 
+# COMMAND ----------
+
+# DBTITLE 1,Aggregate and Load (Full Refresh)
 target_table = "ultra_jobsintel.gold.agg_location_hiring"
 
 fact_df = (
@@ -36,15 +41,15 @@ site_df = (
     spark.table("ultra_jobsintel.silver.site_profile")
     .select(
         col("LOCATION_KEY").alias("SP_LOCATION_KEY"),
-        coalesce(nullif(trim(col("CITY")), ""), "Unknown").alias("CITY"),
-        coalesce(nullif(trim(col("STATE")), ""), "Unknown").alias("STATE"),
-        coalesce(nullif(trim(col("COUNTRY")), ""), "Unknown").alias("COUNTRY"),
+        coalesce(nullif(trim(col("CITY")), lit("")), lit("Unknown")).alias("CITY"),
+        coalesce(nullif(trim(col("STATE")), lit("")), lit("Unknown")).alias("STATE"),
+        coalesce(nullif(trim(col("COUNTRY")), lit((""))), lit("Unknown")).alias("COUNTRY"),
     )
 )
 
-# Salary normalised to annual INR (midpoint of MIN/MAX, monthly units x 12,
-# NULL when undisclosed or unpaid).
 salary_mid = (coalesce(col("MIN_SALARY"), col("MAX_SALARY")) + coalesce(col("MAX_SALARY"), col("MIN_SALARY"))) / 2
+
+# COMMAND ----------
 
 joined = (
     fact_df.alias("f")
@@ -59,10 +64,10 @@ joined = (
     .withColumn("POST_MONTH", month(col("f.POSTED_DT")).cast("int"))
     .withColumn("IS_REMOTE", lower(coalesce(col("f.WORK_MODE"), lit(""))).contains("remote"))
     .withColumn("IS_HYBRID", lower(coalesce(col("f.WORK_MODE"), lit(""))).contains("hybrid"))
-    # On-site = a known work mode that is neither remote nor hybrid;
-    # postings without a work mode are counted in TOTAL_JOBS only (not in any mode column).
     .withColumn("IS_ONSITE", col("f.WORK_MODE").isNotNull() & ~col("IS_REMOTE") & ~col("IS_HYBRID"))
 )
+
+# COMMAND ----------
 
 agg_df = (
     joined.groupBy("CITY", "STATE", "COUNTRY", "POST_YEAR", "POST_MONTH")
@@ -78,16 +83,29 @@ agg_df = (
     .withColumn("BD_UPDATE_DT_TM", current_timestamp())
 )
 
-agg_df.select(
-    "CITY", "STATE", "COUNTRY",
-    col("POST_YEAR").alias("YEAR"),
-    col("POST_MONTH").alias("MONTH"),
-    "TOTAL_JOBS", "TOTAL_OPENINGS", "AVERAGE_SALARY", "REMOTE_JOBS", "ONSITE_JOBS", "HYBRID_JOBS",
-    "BD_CREATE_DT_TM", "BD_UPDATE_DT_TM",
-).createOrReplaceTempView("gold_agg")
+# COMMAND ----------
 
-spark.sql(f"INSERT OVERWRITE {target_table} SELECT * FROM gold_agg")
-print(f"rows written: {spark.table(target_table).count()}")
+gold_agg_df = agg_df \
+                .select(
+                    col("CITY"), 
+                    col("STATE"), 
+                    col("COUNTRY"),
+                    col("POST_YEAR").alias("YEAR"),
+                    col("POST_MONTH").alias("MONTH"),
+                    col("TOTAL_JOBS"), 
+                    col("TOTAL_OPENINGS"),
+                    col("AVERAGE_SALARY"),
+                    col("REMOTE_JOBS"), 
+                    col("ONSITE_JOBS"),
+                    col("HYBRID_JOBS"),
+                    col("BD_CREATE_DT_TM"),
+                    col( "BD_UPDATE_DT_TM")
+                )
+
+# COMMAND ----------
+
+gold_agg_df.write.mode("overwrite").saveAsTable(target_table)
+print(f"rows written: {gold_agg_df.count()}")
 
 # COMMAND ----------
 

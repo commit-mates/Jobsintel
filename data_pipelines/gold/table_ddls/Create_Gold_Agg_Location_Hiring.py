@@ -1,9 +1,11 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Create_Gold_Agg_Location_Hiring
-# MAGIC
-# MAGIC **Jira:** [JP-16 – Build Table: Aggregated Location Hiring in Gold Layer](https://yateed1437.atlassian.net/browse/JP-16)
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
@@ -12,8 +14,6 @@
 # COMMAND ----------
 
 # DBTITLE 1,Create Gold Agg_Location_Hiring Table
-spark.sql("CREATE SCHEMA IF NOT EXISTS ultra_jobsintel.gold")
-
 spark.sql("""
     CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_location_hiring (
         CITY STRING COMMENT 'City from silver.site_profile; Unknown when not resolvable',
