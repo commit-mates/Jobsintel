@@ -1,14 +1,16 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Load_Curated_Dim_Job_Skill
 # MAGIC
-# MAGIC **Jira:** [JP-9 – Build Table: Skill Dimension in Silver Layer](https://yateed1437.atlassian.net/browse/JP-9)
-# MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
 # MAGIC | **Created By**        | Yateesh Chandra      |
-# MAGIC | **Business Logic By** | Yateesh Chandra (Jira story JP-9) |
+# MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy**     | Upsert (SCD Type 1)  |
 # MAGIC | **Source**            | ultra_jobsintel.silver.{cutshort, jobcliff, unstop}_jobs (JOB_SKILLS arrays) |
 # MAGIC | **Target**            | ultra_jobsintel.silver.dim_job_skill |
@@ -32,10 +34,6 @@ from pyspark.sql.types import *
 # DBTITLE 1,Initialize Variables and Dataframes
 target_table = "ultra_jobsintel.silver.dim_job_skill"
 
-# Only these curated tables carry a JOB_SKILLS array:
-#   unstop    -> array<struct<id, skill>>     (skill text in the 'skill' field)
-#   jobcliff  -> array<map<string, string>>   (skill text under the 'skill_name' key)
-#   cutshort  -> array<string>                (skill text as plain strings)
 source_dfs = {
     "unstop":   spark.table("ultra_jobsintel.silver.unstop_jobs"),
     "jobcliff": spark.table("ultra_jobsintel.silver.jobcliff_jobs"),
@@ -45,7 +43,6 @@ source_dfs = {
 target_dim_job_skill_df = spark.table(target_table)
 max_load_dt = target_dim_job_skill_df.select(max(col("BD_UPDATE_DT_TM"))).collect()[0][0]
 
-# Change capture: also re-process rows whose source record was UPDATED since the last load.
 incremental_cutoff = coalesce(lit(max_load_dt), lit("2001-01-01 00:00:00").cast("timestamp"))
 incremental_filter = greatest(col("BD_CREATE_DT_TM"), col("BD_UPDATE_DT_TM")) > incremental_cutoff
 
@@ -100,9 +97,6 @@ skills_src_df = (
 # COMMAND ----------
 
 # DBTITLE 1,Derive Deterministic Skill Keys
-# SKILL_KEY is deterministic (xxhash64 of source_id|job_id|skill_name) so re-loads produce the
-# same key and the merge below is idempotent. SKILL_NAME is trimmed for keying; full
-# standardisation (e.g. "React.js" vs "React") needs a skills dictionary - known gap.
 skills_curated_df = (
     skills_src_df
     .withColumn(
@@ -113,6 +107,10 @@ skills_curated_df = (
     .withColumn("BD_CREATE_DT_TM", current_timestamp())
     .withColumn("BD_UPDATE_DT_TM", current_timestamp())
 )
+
+# COMMAND ----------
+
+skills_curated_df.display()
 
 # COMMAND ----------
 
