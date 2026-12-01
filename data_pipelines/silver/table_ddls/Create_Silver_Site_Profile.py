@@ -1,14 +1,16 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Create_Silver_Site_Profile
 # MAGIC
-# MAGIC **Jira:** No dedicated Silver location-dimension story exists in the register - this table fills that gap
-# MAGIC (JP-11 fact_jobs references a location dimension via LOCATION_KEY)
-# MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
 # MAGIC | November 30th 2026| Yateesh Chandra  | Creating the Table : silver.site_profile |
+# MAGIC | December 1st 2026 | Yateesh Chandra  | Added LATITUDE / LONGITUDE and PINCODE columns|
 
 # COMMAND ----------
 
@@ -20,6 +22,9 @@ spark.sql("""
         STATE STRING COMMENT 'State where the job is located',
         COUNTRY STRING COMMENT 'Country where the job is located',
         LOCATION_NAME STRING COMMENT 'Raw location text as captured from the source portal',
+        LATITUDE DOUBLE COMMENT 'Latitude of the location, from portals that provide geo-coordinates (Apna, Jobcliff)',
+        LONGITUDE DOUBLE COMMENT 'Longitude of the location, from portals that provide geo-coordinates (Apna, Jobcliff)',
+        PINCODE STRING COMMENT '6-digit Indian PIN code: from the source PINCODE column (Apna), the postalCode address field (Freshersworld), or extracted from the raw location text after a comma (e.g. Jobcliff)',
         SOURCE_ID INT COMMENT 'Portal that first reported this location (maps to silver.dim_source.SOURCE_ID)',
         BD_CREATE_DT_TM TIMESTAMP COMMENT 'Timestamp when the record was initially created',
         BD_UPDATE_DT_TM TIMESTAMP COMMENT 'Timestamp when the record was last updated'

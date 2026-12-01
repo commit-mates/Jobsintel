@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Load_Curated_Site_Profile
@@ -18,6 +22,7 @@
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
 # MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version|
+# MAGIC | December 1st 2026 | Yateesh Chandra  | Added LATITUDE/LONGITUDE (Apna, Jobcliff) and PINCODE|
 
 # COMMAND ----------
 
@@ -49,91 +54,121 @@ incremental_filter = greatest(col("BD_CREATE_DT_TM"), col("BD_UPDATE_DT_TM")) > 
 # COMMAND ----------
 
 # DBTITLE 1,Transform the Source Data - One Location Frame per Portal
-# Structured locations (city / state / country available)
-apna_location_df = (
-    source_dfs["apna"]
-    .filter(incremental_filter & (((col("ADDR_CITY_NAME").isNotNull()) & (trim(col("ADDR_CITY_NAME")) != "")) | (col("ADDR_STATE").isNotNull())))
-    .select(
-        trim(col("ADDR_CITY_NAME")).alias("CITY"),
-        trim(col("ADDR_STATE")).alias("STATE"),
-        # Assumption: apna is an India-focused portal and carries no country column
-        lit("India").alias("COUNTRY"),
-        lit(None).cast("string").alias("LOCATION_NAME"),
-        lit(1).alias("SOURCE_ID"),
-    )
-)
+apna_location_df = source_dfs["apna"] \
+                    .filter(
+                        incremental_filter & 
+                        (((col("ADDR_CITY_NAME").isNotNull()) & 
+                        (trim(col("ADDR_CITY_NAME")) != "")) | (col("ADDR_STATE").isNotNull()))
+                    ) \
+                    .select(
+                        trim(col("ADDR_CITY_NAME")).alias("CITY"),
+                        trim(col("ADDR_STATE")).alias("STATE"),
+                        lit("India").alias("COUNTRY"),
+                        lit(None).cast("string").alias("LOCATION_NAME"),
+                        col("ADDR_LATITUDE").cast("double").alias("LATITUDE"),
+                        col("ADDR_LONGITUDE").cast("double").alias("LONGITUDE"),
+                        col("PINCODE").cast("string").alias("PINCODE"),
+                        lit(1).alias("SOURCE_ID"),
+                    )
 
-jobcliff_location_df = (
-    source_dfs["jobcliff"]
-    .filter(incremental_filter & (((col("ADDR_CITY").isNotNull()) & (trim(col("ADDR_CITY")) != "")) | (col("ADDR_STATE").isNotNull()) | (col("ADDR_COUNTRY").isNotNull())))
-    .select(
-        trim(col("ADDR_CITY")).alias("CITY"),
-        trim(col("ADDR_STATE")).alias("STATE"),
-        trim(col("ADDR_COUNTRY")).alias("COUNTRY"),
-        col("LOCATION").alias("LOCATION_NAME"),
-        lit(3).alias("SOURCE_ID"),
-    )
-)
+freshersworld_location_df = source_dfs["freshersworld"] \
+                            .filter(
+                                incremental_filter &
+                                (col("JOB_LOCATION").isNotNull()) & 
+                                (size(col("JOB_LOCATION")) > 0)
+                            ) \
+                            .select(explode(col("JOB_LOCATION")).alias("JOB_LOCATION_ADDRESS")) \
+                            .select(
+                                nullif(trim(col("JOB_LOCATION_ADDRESS.address.addressLocality")), lit("NA")).alias("CITY"),
+                                nullif(trim(col("JOB_LOCATION_ADDRESS.address.addressRegion")), lit("NA")).alias("STATE"),
+                                nullif(trim(col("JOB_LOCATION_ADDRESS.address.addressCountry")), lit("NA")).alias("COUNTRY"),
+                                lit(None).cast("string").alias("LOCATION_NAME"),
+                                lit(None).cast("double").alias("LATITUDE"),
+                                lit(None).cast("double").alias("LONGITUDE"),
+                                nullif(trim(col("JOB_LOCATION_ADDRESS.address.postalCode")), lit("NA")).cast("string").alias("PINCODE"),
+                                lit(2).alias("SOURCE_ID"),
+                            ) \
+                            .filter(
+                                ((col("CITY").isNotNull()) & (trim(col("CITY")) != ""))
+                                | ((col("STATE").isNotNull()) & (trim(col("STATE")) != ""))
+                                | ((col("COUNTRY").isNotNull()) & (trim(col("COUNTRY")) != ""))
+                            )
 
-unstop_location_df = (
-    source_dfs["unstop"]
-    .filter(incremental_filter & (((col("LOCATION_NAME").isNotNull()) & (trim(col("LOCATION_NAME")) != "")) | (col("STATE").isNotNull()) | (col("COUNTRY").isNotNull())))
-    .select(
-        # LOCATION_NAME carries the site/city (includes special values such as "Pan India" / "Remote")
-        trim(col("LOCATION_NAME")).alias("CITY"),
-        trim(col("STATE")).alias("STATE"),
-        trim(col("COUNTRY")).alias("COUNTRY"),
-        trim(col("LOCATION_NAME")).alias("LOCATION_NAME"),
-        lit(4).alias("SOURCE_ID"),
-    )
-)
+jobcliff_location_df = source_dfs["jobcliff"] \
+                        .filter(
+                                incremental_filter & 
+                                (((col("ADDR_CITY").isNotNull()) & 
+                                (trim(col("ADDR_CITY")) != "")) | (col("ADDR_STATE").isNotNull()) | (col("ADDR_COUNTRY").isNotNull())
+                                )
+                        ) \
+                        .select(
+                            trim(col("ADDR_CITY")).alias("CITY"),
+                            trim(col("ADDR_STATE")).alias("STATE"),
+                            trim(col("ADDR_COUNTRY")).alias("COUNTRY"),
+                            col("LOCATION").alias("LOCATION_NAME"),
+                            col("ADDR_LATITUDE").cast("double").alias("LATITUDE"),
+                            col("ADDR_LONGITUDE").cast("double").alias("LONGITUDE"),
+                            nullif(regexp_extract(col("LOCATION"), r",\s*(\d{6})", 1), lit("")).cast("string").alias("PINCODE"),
+                            lit(3).alias("SOURCE_ID"),
+                        )
 
-# Unstructured raw location text (no city/state/country breakdown)
-cutshort_location_df = (
-    source_dfs["cutshort"]
-    .filter(incremental_filter & (col("LOCATION").isNotNull()) & (trim(col("LOCATION")) != ""))
-    .select(
-        lit(None).cast("string").alias("CITY"),
-        lit(None).cast("string").alias("STATE"),
-        lit(None).cast("string").alias("COUNTRY"),
-        trim(col("LOCATION")).alias("LOCATION_NAME"),
-        lit(6).alias("SOURCE_ID"),
-    )
-)
+unstop_location_df = source_dfs["unstop"] \
+                        .filter(
+                            incremental_filter & 
+                            (((col("LOCATION_NAME").isNotNull()) & 
+                            (trim(col("LOCATION_NAME")) != "")) | (col("STATE").isNotNull()) | (col("COUNTRY").isNotNull()))
+                        ) \
+                        .select(
+                            trim(col("LOCATION_NAME")).alias("CITY"),
+                            trim(col("STATE")).alias("STATE"),
+                            trim(col("COUNTRY")).alias("COUNTRY"),
+                            trim(col("LOCATION_NAME")).alias("LOCATION_NAME"),
+                            lit(None).cast("double").alias("LATITUDE"),
+                            lit(None).cast("double").alias("LONGITUDE"),
+                            nullif(regexp_extract(trim(col("LOCATION_NAME")), r",\s*(\d{6})", 1), lit("")).cast("string").alias("PINCODE"),
+                            lit(4).alias("SOURCE_ID"),
+                        )
 
-freshersworld_location_df = (
-    source_dfs["freshersworld"]
-    .filter(incremental_filter & (col("JOB_LOCATION").isNotNull()) & (size(col("JOB_LOCATION")) > 0))
-    .select(
-        lit(None).cast("string").alias("CITY"),
-        lit(None).cast("string").alias("STATE"),
-        lit(None).cast("string").alias("COUNTRY"),
-        explode(col("JOB_LOCATION")).alias("LOCATION_NAME"),
-        lit(2).alias("SOURCE_ID"),
-    )
-    .filter((col("LOCATION_NAME").isNotNull()) & (trim(col("LOCATION_NAME")) != ""))
-)
+joinsaarthi_location_df = source_dfs["joinsaarthi"] \
+                            .filter(
+                                incremental_filter & 
+                                (col("COMPANY_ADDR").isNotNull()) & 
+                                (trim(col("COMPANY_ADDR")) != "")
+                            ) \
+                            .select(
+                                lit(None).cast("string").alias("CITY"),
+                                lit(None).cast("string").alias("STATE"),
+                                lit(None).cast("string").alias("COUNTRY"),
+                                trim(col("COMPANY_ADDR")).alias("LOCATION_NAME"),
+                                lit(None).cast("double").alias("LATITUDE"),
+                                lit(None).cast("double").alias("LONGITUDE"),
+                                nullif(regexp_extract(col("COMPANY_ADDR"), r",\s*(\d{6})", 1), lit("")).cast("string").alias("PINCODE"),
+                                lit(5).alias("SOURCE_ID"),
+                            )
 
-joinsaarthi_location_df = (
-    source_dfs["joinsaarthi"]
-    .filter(incremental_filter & (col("COMPANY_ADDR").isNotNull()) & (trim(col("COMPANY_ADDR")) != ""))
-    .select(
-        lit(None).cast("string").alias("CITY"),
-        lit(None).cast("string").alias("STATE"),
-        lit(None).cast("string").alias("COUNTRY"),
-        trim(col("COMPANY_ADDR")).alias("LOCATION_NAME"),
-        lit(5).alias("SOURCE_ID"),
-    )
-)
+cutshort_location_df = source_dfs["cutshort"] \
+                        .filter(
+                            incremental_filter & 
+                            (col("LOCATION").isNotNull()) &
+                            (trim(col("LOCATION")) != "")
+                        ) \
+                        .select(
+                            lit(None).cast("string").alias("CITY"),
+                            lit(None).cast("string").alias("STATE"),
+                            lit(None).cast("string").alias("COUNTRY"),
+                            trim(col("LOCATION")).alias("LOCATION_NAME"),
+                            lit(None).cast("double").alias("LATITUDE"),
+                            lit(None).cast("double").alias("LONGITUDE"),
+                            nullif(regexp_extract(col("LOCATION"), r",\s*(\d{6})", 1), lit("")).cast("string").alias("PINCODE"),
+                            lit(6).alias("SOURCE_ID"),
+                        )
 
-location_src_df = (
-    apna_location_df
-    .unionByName(jobcliff_location_df)
-    .unionByName(unstop_location_df)
-    .unionByName(cutshort_location_df)
-    .unionByName(freshersworld_location_df)
-    .unionByName(joinsaarthi_location_df)
-)
+location_src_df = apna_location_df \
+                    .unionByName(jobcliff_location_df) \
+                    .unionByName(unstop_location_df) \
+                    .unionByName(cutshort_location_df) \
+                    .unionByName(freshersworld_location_df) \
+                    .unionByName(joinsaarthi_location_df)
 
 # COMMAND ----------
 
@@ -157,19 +192,23 @@ location_keyed_df = location_src_df.withColumn(
     ),
 )
 
-site_profile_curated_df = (
-    location_keyed_df
-    .groupBy("LOCATION_KEY")
-    .agg(
-        first("CITY", ignorenulls=True).alias("CITY"),
-        first("STATE", ignorenulls=True).alias("STATE"),
-        first("COUNTRY", ignorenulls=True).alias("COUNTRY"),
-        first("LOCATION_NAME", ignorenulls=True).alias("LOCATION_NAME"),
-        min("SOURCE_ID").alias("SOURCE_ID"),
-    )
-    .withColumn("BD_CREATE_DT_TM", current_timestamp())
-    .withColumn("BD_UPDATE_DT_TM", current_timestamp())
-)
+# COMMAND ----------
+
+# DBTITLE 1,Consolidate the data
+site_profile_curated_df = location_keyed_df \
+                            .groupBy("LOCATION_KEY") \
+                            .agg(
+                                first("CITY", ignorenulls=True).alias("CITY"),
+                                first("STATE", ignorenulls=True).alias("STATE"),
+                                first("COUNTRY", ignorenulls=True).alias("COUNTRY"),
+                                first("LOCATION_NAME", ignorenulls=True).alias("LOCATION_NAME"),
+                                first("LATITUDE", ignorenulls=True).alias("LATITUDE"),
+                                first("LONGITUDE", ignorenulls=True).alias("LONGITUDE"),
+                                first("PINCODE", ignorenulls=True).alias("PINCODE"),
+                                min("SOURCE_ID").alias("SOURCE_ID"),
+                            ) \
+                            .withColumn("BD_CREATE_DT_TM", current_timestamp()) \
+                            .withColumn("BD_UPDATE_DT_TM", current_timestamp())
 
 # COMMAND ----------
 
@@ -184,6 +223,9 @@ site_profile_curated_df \
         | (site_profile_curated_df.STATE != col(f"{target_table}.STATE"))
         | (site_profile_curated_df.COUNTRY != col(f"{target_table}.COUNTRY"))
         | (site_profile_curated_df.LOCATION_NAME != col(f"{target_table}.LOCATION_NAME"))
+        | (site_profile_curated_df.LATITUDE != col(f"{target_table}.LATITUDE"))
+        | (site_profile_curated_df.LONGITUDE != col(f"{target_table}.LONGITUDE"))
+        | (site_profile_curated_df.PINCODE != col(f"{target_table}.PINCODE"))
         | (site_profile_curated_df.SOURCE_ID != col(f"{target_table}.SOURCE_ID"))
     ).update(
         {
@@ -191,6 +233,9 @@ site_profile_curated_df \
             "STATE": site_profile_curated_df.STATE,
             "COUNTRY": site_profile_curated_df.COUNTRY,
             "LOCATION_NAME": site_profile_curated_df.LOCATION_NAME,
+            "LATITUDE": site_profile_curated_df.LATITUDE,
+            "LONGITUDE": site_profile_curated_df.LONGITUDE,
+            "PINCODE": site_profile_curated_df.PINCODE,
             "SOURCE_ID": site_profile_curated_df.SOURCE_ID,
             "BD_UPDATE_DT_TM": site_profile_curated_df.BD_UPDATE_DT_TM
         }
