@@ -4,7 +4,7 @@
 # MAGIC
 # MAGIC  | Date         | Modified By      | Change Log             |
 # MAGIC  |--------------|------------------|------------------------|
-# MAGIC  | May 30 2026| Yateesh Chandra | Creating the Catalog : jobsintel |
+# MAGIC  | May 30 2026| Sahithi Gudivada | Creating the Catalog : jobsintel |
 
 # COMMAND ----------
 

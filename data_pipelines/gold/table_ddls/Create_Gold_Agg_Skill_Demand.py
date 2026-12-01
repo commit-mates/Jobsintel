@@ -9,7 +9,7 @@
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra | Creating the Table : gold.agg_skill_demand |
+# MAGIC | November 30th 2026| Sahithi Gudivada | Creating the Table : gold.agg_skill_demand |
 
 # COMMAND ----------
 

@@ -8,8 +8,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | May 30th 2026| Yateesh Chandra  | Creating the Table : raw_apna_jobs |
-# MAGIC | November 6th 2026| Yateesh Chandra  | Migrating to ultra_jobsintel catalog |
+# MAGIC | May 30th 2026| Sahithi Gudivada  | Creating the Table : raw_apna_jobs |
+# MAGIC | November 6th 2026| Sahithi Gudivada  | Migrating to ultra_jobsintel catalog |
 
 # COMMAND ----------
 

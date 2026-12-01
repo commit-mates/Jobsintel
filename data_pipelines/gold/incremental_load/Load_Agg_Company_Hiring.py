@@ -9,7 +9,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By** | Yateesh Chandra |
+# MAGIC | **Created By** | Sahithi Gudivada |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy** | Full refresh (INSERT OVERWRITE) |
 # MAGIC | **Source** | <ul><li> ultra_jobsintel.silver.fact_jobs <li> ultra_jobsintel.silver.dim_company</ul> |
@@ -21,7 +21,7 @@
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra | Created Initial Version |
+# MAGIC | November 30th 2026| Sahithi Gudivada | Created Initial Version |
 
 # COMMAND ----------
 

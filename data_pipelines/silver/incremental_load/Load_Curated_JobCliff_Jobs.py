@@ -8,7 +8,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
 # MAGIC | **Source**            | ultra_jobsintel.bronze.raw_jobcliff_jobs            |
@@ -20,8 +20,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 22nd 2026| Yateesh Chandra  | Created Initial Version|
-# MAGIC | November 30th 2026| Yateesh Chandra | Derived MIN_SALARY/MAX_SALARY from salary_range; added incremental filter and upsert merge|
+# MAGIC | November 22nd 2026| Sahithi Gudivada  | Created Initial Version|
+# MAGIC | November 30th 2026| Sahithi Gudivada | Derived MIN_SALARY/MAX_SALARY from salary_range; added incremental filter and upsert merge|
 # MAGIC
 
 # COMMAND ----------

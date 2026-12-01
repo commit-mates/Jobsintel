@@ -8,7 +8,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Append               |
 # MAGIC | **Source**            | Apna API             |
@@ -20,8 +20,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | May 30th 2026| Yateesh Chandra  | Created Initial Version|
-# MAGIC | November 5th 2026| Yateesh Chandra  | Migrated Catalog and store entire raw payload|
+# MAGIC | May 30th 2026| Sahithi Gudivada  | Created Initial Version|
+# MAGIC | November 5th 2026| Sahithi Gudivada  | Migrated Catalog and store entire raw payload|
 
 # COMMAND ----------
 

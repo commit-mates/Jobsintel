@@ -8,7 +8,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
 # MAGIC | **Source**            | ultra_jobsintel.bronze.raw_unstop_jobs            |
@@ -20,7 +20,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 23rd 2026| Yateesh Chandra  | Created Initial Version|
+# MAGIC | November 23rd 2026| Sahithi Gudivada  | Created Initial Version|
 # MAGIC
 
 # COMMAND ----------

@@ -9,7 +9,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------------------|
-# MAGIC | **Created By**        | Yateesh Chandra                  |
+# MAGIC | **Created By**        | Sahithi Gudivada                  |
 # MAGIC | **Business Logic By** | Yateesh Chandra                  |
 # MAGIC | **Target Table**             | ultra_jobsintel.silver.dim_source |
 

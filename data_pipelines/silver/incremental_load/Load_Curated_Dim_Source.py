@@ -9,7 +9,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert               |
 # MAGIC | **Source**            | Manual seed values (JP-8) |
@@ -21,7 +21,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version (moved source types out of adhoc/on-demand into silver, JP-8) |
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Created Initial Version (moved source types out of adhoc/on-demand into silver, JP-8) |
 
 # COMMAND ----------
 

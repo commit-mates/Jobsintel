@@ -9,7 +9,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra  |
 # MAGIC | **Load Strategy**     | Upsert (SCD Type 1)  |
 # MAGIC | **Source**            | Calendar Data |
@@ -21,7 +21,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version [ [JP-10](https://yateed1437.atlassian.net/browse/JP-10) ]|
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Created Initial Version [ [JP-10](https://yateed1437.atlassian.net/browse/JP-10) ]|
 
 # COMMAND ----------
 

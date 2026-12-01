@@ -9,8 +9,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Creating the Table : silver.site_profile |
-# MAGIC | December 1st 2026 | Yateesh Chandra  | Added LATITUDE / LONGITUDE and PINCODE columns|
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Creating the Table : silver.site_profile |
+# MAGIC | December 1st 2026 | Sahithi Gudivada  | Added LATITUDE / LONGITUDE and PINCODE columns|
 
 # COMMAND ----------
 

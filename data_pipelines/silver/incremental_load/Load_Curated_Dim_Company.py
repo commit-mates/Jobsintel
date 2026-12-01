@@ -9,7 +9,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra |
 # MAGIC | **Load Strategy**     | Upsert (SCD Type 1)  |
 # MAGIC | **Source**            | ultra_jobsintel.silver.{apna, cutshort, freshersworld, jobcliff, joinsaarthi, unstop}_jobs |
@@ -21,8 +21,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version [ [JP-27] ](https://yateed1437.atlassian.net/browse/JP-27)|
-# MAGIC | December 1st 2026 | Yateesh Chandra  | Added COMPANY_DESC, COMPANY_FOUNDED_IN, COMPANY_FOLLOWERS_COUNT, DEPARTMENT_ID/NAME, CATEGORY_ID/NAME, LOCATION_KEY (maps to site_profile)|
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Created Initial Version [ [JP-27] ](https://yateed1437.atlassian.net/browse/JP-27)|
+# MAGIC | December 1st 2026 | Sahithi Gudivada  | Added COMPANY_DESC, COMPANY_FOUNDED_IN, COMPANY_FOLLOWERS_COUNT, DEPARTMENT_ID/NAME, CATEGORY_ID/NAME, LOCATION_KEY (maps to site_profile)|
 
 # COMMAND ----------
 

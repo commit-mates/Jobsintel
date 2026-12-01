@@ -9,8 +9,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Creating the Table : silver.dim_company |
-# MAGIC | December 1st 2026 | Yateesh Chandra  | Added COMPANY_DESC, COMPANY_FOUNDED_IN, COMPANY_FOLLOWERS_COUNT, DEPARTMENT_ID/NAME, CATEGORY_ID/NAME, LOCATION_KEY (maps to site_profile)|
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Creating the Table : silver.dim_company |
+# MAGIC | December 1st 2026 | Sahithi Gudivada  | Added COMPANY_DESC, COMPANY_FOUNDED_IN, COMPANY_FOLLOWERS_COUNT, DEPARTMENT_ID/NAME, CATEGORY_ID/NAME, LOCATION_KEY (maps to site_profile)|
 
 # COMMAND ----------
 

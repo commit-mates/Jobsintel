@@ -8,7 +8,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 6th 2026| Yateesh Chandra  | Creating the Table : raw_joinsaarthi_jobs |
+# MAGIC | November 6th 2026| Sahithi Gudivada  | Creating the Table : raw_joinsaarthi_jobs |
 
 # COMMAND ----------
 

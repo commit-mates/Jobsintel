@@ -9,7 +9,7 @@
 # MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
-# MAGIC | **Created By**        | Yateesh Chandra      |
+# MAGIC | **Created By**        | Sahithi Gudivada      |
 # MAGIC | **Business Logic By** | Yateesh Chandra      |
 # MAGIC | **Load Strategy**     | Upsert (SCD Type 1)  |
 # MAGIC | **Source**            | ultra_jobsintel.silver.{apna, cutshort, freshersworld, jobcliff, joinsaarthi, unstop}_jobs (location columns) |
@@ -21,8 +21,8 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version|
-# MAGIC | December 1st 2026 | Yateesh Chandra  | Added LATITUDE/LONGITUDE (Apna, Jobcliff) and PINCODE|
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Created Initial Version|
+# MAGIC | December 1st 2026 | Sahithi Gudivada  | Added LATITUDE/LONGITUDE (Apna, Jobcliff) and PINCODE|
 
 # COMMAND ----------
 

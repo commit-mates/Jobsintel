@@ -8,7 +8,7 @@
 # MAGIC
 # MAGIC  | Date         | Modified By      | Change Log             |
 # MAGIC  |--------------|------------------|------------------------|
-# MAGIC  | May 30 2026| Yateesh Chandra | Creating the Schema : bronze |
+# MAGIC  | May 30 2026| Sahithi Gudivada | Creating the Schema : bronze |
 
 # COMMAND ----------
 

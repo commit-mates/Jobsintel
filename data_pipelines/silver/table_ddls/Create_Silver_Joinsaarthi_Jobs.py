@@ -4,7 +4,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Creating the Table : silver.joinsaarthi_jobs |
+# MAGIC | November 30th 2026| Sahithi Gudivada  | Creating the Table : silver.joinsaarthi_jobs |
 
 # COMMAND ----------
 

@@ -9,7 +9,7 @@
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra | Creating the Table : gold.agg_location_hiring |
+# MAGIC | November 30th 2026| Sahithi Gudivada | Creating the Table : gold.agg_location_hiring |
 
 # COMMAND ----------
 
