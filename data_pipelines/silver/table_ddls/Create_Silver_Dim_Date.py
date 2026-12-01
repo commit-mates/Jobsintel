@@ -1,9 +1,11 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Create_Silver_Dim_Date
-# MAGIC
-# MAGIC **Jira:** [JP-10 – Build Table: Date Dimension in Silver Layer](https://yateed1437.atlassian.net/browse/JP-10)
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|

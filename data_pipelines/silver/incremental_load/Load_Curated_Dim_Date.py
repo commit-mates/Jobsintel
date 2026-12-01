@@ -1,16 +1,18 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Load_Curated_Dim_Date
 # MAGIC
-# MAGIC **Jira:** [JP-10 – Build Table: Date Dimension in Silver Layer](https://yateed1437.atlassian.net/browse/JP-10)
-# MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
 # MAGIC | **Created By**        | Yateesh Chandra      |
-# MAGIC | **Business Logic By** | Yateesh Chandra (Jira story JP-10) |
+# MAGIC | **Business Logic By** | Yateesh Chandra  |
 # MAGIC | **Load Strategy**     | Upsert (SCD Type 1)  |
-# MAGIC | **Source**            | Generated via PySpark (no source table) |
+# MAGIC | **Source**            | Calendar Data |
 # MAGIC | **Target**            | ultra_jobsintel.silver.dim_date |
 # MAGIC
 # MAGIC ---
@@ -19,7 +21,7 @@
 # MAGIC
 # MAGIC | Date         | Modified By      | Change Log             |
 # MAGIC |--------------|------------------|------------------------|
-# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version|
+# MAGIC | November 30th 2026| Yateesh Chandra  | Created Initial Version [ [JP-10](https://yateed1437.atlassian.net/browse/JP-10) ]|
 
 # COMMAND ----------
 
@@ -33,10 +35,8 @@ from pyspark.sql.types import *
 target_table = "ultra_jobsintel.silver.dim_date"
 target_dim_date_df = spark.table(target_table)
 
-# Date range covered by the dimension (configurable).
-# Choice: 2015-01-01 to 2035-12-31 - spans all job-posting data currently in Silver with headroom.
-date_start = "2015-01-01"
-date_end = "2035-12-31"
+date_start = "2020-01-01"
+date_end = "2030-12-31"
 
 # COMMAND ----------
 
@@ -62,7 +62,6 @@ dim_date_curated_df = (
 # COMMAND ----------
 
 # DBTITLE 1,Merge into Target Silver Table
-# Date attributes are immutable; a matched row only refreshes BD_UPDATE_DT_TM (BD_CREATE_DT_TM is never updated).
 dim_date_curated_df \
     .mergeInto(
         target_table,
