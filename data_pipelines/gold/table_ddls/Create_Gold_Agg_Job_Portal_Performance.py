@@ -1,9 +1,11 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Create_Gold_Agg_Job_Portal_Performance
-# MAGIC
-# MAGIC **Jira:** [JP-19 – Build Table: Aggregated Job Portal Performance in Gold Layer](https://yateed1437.atlassian.net/browse/JP-19)
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
@@ -12,8 +14,6 @@
 # COMMAND ----------
 
 # DBTITLE 1,Create Gold Agg_Job_Portal_Performance Table
-spark.sql("CREATE SCHEMA IF NOT EXISTS ultra_jobsintel.gold")
-
 spark.sql("""
     CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_job_portal_performance (
         SOURCE_NAME STRING COMMENT 'Portal name from silver.dim_source.SOURCE_TYPE',

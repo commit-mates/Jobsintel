@@ -1,15 +1,17 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Load_Agg_Job_Portal_Performance
 # MAGIC
-# MAGIC **Jira:** [JP-19 – Build Table: Aggregated Job Portal Performance in Gold Layer](https://yateed1437.atlassian.net/browse/JP-19)
-# MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
 # MAGIC | **Created By** | Yateesh Chandra |
-# MAGIC | **Business Logic By** | Yateesh Chandra (Jira story JP-19) |
-# MAGIC | **Load Strategy** | Full refresh (INSERT OVERWRITE) |
+# MAGIC | **Business Logic By** | Yateesh Chandra |
+# MAGIC | **Load Strategy** | Full refresh |
 # MAGIC | **Source** | ultra_jobsintel.silver.fact_jobs + dim_source + the six curated silver.*_jobs tables (description flag) |
 # MAGIC | **Target** | ultra_jobsintel.gold.agg_job_portal_performance |
 # MAGIC
@@ -23,9 +25,12 @@
 
 # COMMAND ----------
 
-# DBTITLE 1,Aggregate and Load (Full Refresh)
+# DBTITLE 1,Import Libraries
 from pyspark.sql.functions import *
 
+# COMMAND ----------
+
+# DBTITLE 1,Aggregate
 target_table = "ultra_jobsintel.gold.agg_job_portal_performance"
 
 fact_df = (
@@ -37,9 +42,6 @@ source_df = (
     .select(col("SOURCE_ID").alias("DS_SOURCE_ID"), col("SOURCE_TYPE").alias("SOURCE_NAME"))
 )
 
-# DESCRIPTION lives in the curated tables, not in fact_jobs: build a per-posting
-# description flag from all six portals and join on the fact business key.
-# A posting whose curated row is no longer present counts as 0 (known limitation).
 curated_tables = [
     (1, "apna_jobs"),
     (2, "freshersworld_jobs"),
@@ -48,6 +50,7 @@ curated_tables = [
     (5, "joinsaarthi_jobs"),
     (6, "cutshort_jobs"),
 ]
+
 desc_dfs = [
     (
         spark.table(f"ultra_jobsintel.silver.{tbl}")
@@ -59,15 +62,18 @@ desc_dfs = [
     )
     for source_id, tbl in curated_tables
 ]
+
 desc_df = desc_dfs[0]
 for d in desc_dfs[1:]:
     desc_df = desc_df.unionByName(d)
 desc_df = desc_df.groupBy("SOURCE_ID", "JOB_ID").agg(max("HAS_DESC").alias("HAS_DESC"))
 
-# Salary normalised to annual INR (midpoint of MIN/MAX, monthly units x 12,
-# NULL when undisclosed or unpaid).
 salary_mid = (coalesce(col("MIN_SALARY"), col("MAX_SALARY")) + coalesce(col("MAX_SALARY"), col("MIN_SALARY"))) / 2
 
+
+# COMMAND ----------
+
+# DBTITLE 1,Join the dataframes
 joined = (
     fact_df.alias("f")
     .join(source_df, col("f.SOURCE_ID") == col("DS_SOURCE_ID"), "left")
@@ -82,6 +88,9 @@ joined = (
     .withColumn("POST_MONTH", month(col("f.POSTED_DT")).cast("int"))
 )
 
+# COMMAND ----------
+
+# DBTITLE 1,Build the grouped data
 agg_df = (
     joined.groupBy("SOURCE_NAME", "POST_YEAR", "POST_MONTH")
     .agg(
@@ -91,24 +100,38 @@ agg_df = (
         sum(when(lower(coalesce(col("f.WORK_MODE"), lit(""))).contains("remote"), 1).otherwise(0)).cast("long").alias("REMOTE_JOBS"),
         sum(coalesce(col("f.NUM_OF_OPENINGS"), lit(0))).cast("long").alias("TOTAL_OPENINGS"),
         avg("ANNUAL_SALARY").cast("decimal(18,2)").alias("AVERAGE_SALARY"),
-        sum(coalesce(col("d.HAS_DESC"), 0).cast("long")).cast("long").alias("RECORDS_WITH_DESCRIPTION"),
+        sum(coalesce(col("d.HAS_DESC"), lit(0)).cast("long")).cast("long").alias("RECORDS_WITH_DESCRIPTION"),
         sum(when(col("f.SKILLS").isNotNull() & (size(col("f.SKILLS")) > 0), 1).otherwise(0)).cast("long").alias("RECORDS_WITH_SKILLS"),
     )
     .withColumn("BD_CREATE_DT_TM", current_timestamp())
     .withColumn("BD_UPDATE_DT_TM", current_timestamp())
 )
 
-agg_df.select(
-    coalesce(nullif(trim(col("SOURCE_NAME")), ""), "Unknown").alias("SOURCE_NAME"),
-    col("POST_YEAR").alias("YEAR"),
-    col("POST_MONTH").alias("MONTH"),
-    "TOTAL_JOBS", "ACTIVE_JOBS", "TOTAL_JOBS_WITH_SALARY", "REMOTE_JOBS", "TOTAL_OPENINGS",
-    "AVERAGE_SALARY", "RECORDS_WITH_DESCRIPTION", "RECORDS_WITH_SKILLS",
-    "BD_CREATE_DT_TM", "BD_UPDATE_DT_TM",
-).createOrReplaceTempView("gold_agg")
+# COMMAND ----------
 
-spark.sql(f"INSERT OVERWRITE {target_table} SELECT * FROM gold_agg")
-print(f"rows written: {spark.table(target_table).count()}")
+# DBTITLE 1,Final Gold Dataframe
+gold_agg_df = agg_df \
+                .select(
+                    coalesce(nullif(trim(col("SOURCE_NAME")), lit("")), lit("Unknown")).alias("SOURCE_NAME"),
+                    col("POST_YEAR").alias("YEAR"),
+                    col("POST_MONTH").alias("MONTH"),
+                    col("TOTAL_JOBS"),
+                    col("ACTIVE_JOBS"),
+                    col("TOTAL_JOBS_WITH_SALARY"),
+                    col("REMOTE_JOBS"),
+                    col("TOTAL_OPENINGS"),
+                    col("AVERAGE_SALARY"),
+                    col("RECORDS_WITH_DESCRIPTION"),
+                    col("RECORDS_WITH_SKILLS"),
+                    col("BD_CREATE_DT_TM"),
+                    col("BD_UPDATE_DT_TM")
+                )
+
+# COMMAND ----------
+
+# DBTITLE 1,Writing into target
+gold_agg_df.write.format("delta").mode("overwrite").saveAsTable(target_table)
+print(f"rows written: {gold_agg_df.count()}")
 
 # COMMAND ----------
 
