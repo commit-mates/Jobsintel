@@ -1,16 +1,18 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Load_Agg_Skill_Demand
 # MAGIC
-# MAGIC **Jira:** [JP-14 – Build Table: Aggregated Skill Demand in Gold Layer](https://yateed1437.atlassian.net/browse/JP-14)
-# MAGIC
 # MAGIC | Metadata | Detail |
 # MAGIC |-----------------------|----------------------|
 # MAGIC | **Created By** | Yateesh Chandra |
-# MAGIC | **Business Logic By** | Yateesh Chandra (Jira story JP-14) |
-# MAGIC | **Load Strategy** | Full refresh (INSERT OVERWRITE) |
-# MAGIC | **Source** | ultra_jobsintel.silver.dim_job_skill + ultra_jobsintel.silver.fact_jobs (current SCD2 versions) |
+# MAGIC | **Business Logic By** | Yateesh Chandra |
+# MAGIC | **Load Strategy** | Full refresh |
+# MAGIC | **Source** | <ul> <li> ultra_jobsintel.silver.dim_job_skill <li> ultra_jobsintel.silver.fact_jobs </ul>|
 # MAGIC | **Target** | ultra_jobsintel.gold.agg_skill_demand |
 # MAGIC
 # MAGIC ---
@@ -23,10 +25,13 @@
 
 # COMMAND ----------
 
-# DBTITLE 1,Aggregate and Load (Full Refresh)
+# DBTITLE 1,Import libraries
 from pyspark.sql.functions import *
 from pyspark.sql.window import Window
 
+# COMMAND ----------
+
+# DBTITLE 1,Aggregate and Load (Full Refresh)
 target_table = "ultra_jobsintel.gold.agg_skill_demand"
 
 fact_df = (
@@ -38,13 +43,10 @@ skills_df = (
     .filter(col("SKILL_NAME").isNotNull() & (trim(col("SKILL_NAME")) != ""))
 )
 
-# Salary normalised to annual INR (midpoint of MIN/MAX, monthly units x 12,
-# NULL when undisclosed or unpaid).
 salary_mid = (coalesce(col("MIN_SALARY"), col("MAX_SALARY")) + coalesce(col("MAX_SALARY"), col("MIN_SALARY"))) / 2
 
 per_posting = (
     fact_df.alias("f")
-    # dim_job_skill is a bridge: join on the fact business key (SOURCE_ID + JOB_ID)
     .join(skills_df.alias("s"), (col("f.SOURCE_ID") == col("s.SOURCE_ID")) & (col("f.JOB_ID") == col("s.JOB_ID")))
     .select(
         col("f.SOURCE_ID").alias("SOURCE_ID"),
@@ -66,45 +68,53 @@ per_posting = (
     )
 )
 
+# COMMAND ----------
+
 agg_df = (
     per_posting.groupBy("POST_YEAR", "POST_MONTH", "SKILL_NAME")
     .agg(
-        count(distinct(concat_ws("|", col("SOURCE_ID"), col("JOB_ID")))).cast("long").alias("TOTAL_JOB_POSTINGS"),
+        count_distinct(concat_ws("|", col("SOURCE_ID"), col("JOB_ID"))).cast("long").alias("TOTAL_JOB_POSTINGS"),
         sum(coalesce(col("NUM_OF_OPENINGS"), lit(0))).cast("long").alias("TOTAL_OPENINGS"),
         avg("ANNUAL_SALARY").cast("decimal(18,2)").alias("AVERAGE_SALARY"),
         sum(when(lower(coalesce(col("WORK_MODE"), lit(""))).contains("remote"), 1).otherwise(0)).cast("long").alias("REMOTE_JOB_COUNT"),
     )
 )
 
-# SKILL_DEMAND_RANK: dense rank by postings within the year+month (1 = most in demand).
-agg_df = agg_df.withColumn(
+# COMMAND ----------
+
+rnk_agg_df = agg_df.withColumn(
     "SKILL_DEMAND_RANK",
     dense_rank().over(Window.partitionBy("POST_YEAR", "POST_MONTH").orderBy(col("TOTAL_JOB_POSTINGS").desc())),
 )
 
-# Gold SKILL_KEY is per SKILL (story schema), unlike silver.dim_job_skill.SKILL_KEY which is per posting.
-final_df = (
-    agg_df
-    .withColumn("SKILL_KEY", xxhash64(lower(col("SKILL_NAME"))))
-    .withColumn("SKILL_CATEGORY", lit(None).cast("string"))
-    .withColumn("BD_CREATE_DT_TM", current_timestamp())
-    .withColumn("BD_UPDATE_DT_TM", current_timestamp())
-    .select(
-        "SKILL_KEY", "SKILL_NAME", "SKILL_CATEGORY",
-        col("POST_YEAR").alias("YEAR"), col("POST_MONTH").alias("MONTH"),
-        "TOTAL_JOB_POSTINGS", "TOTAL_OPENINGS", "AVERAGE_SALARY", "REMOTE_JOB_COUNT", "SKILL_DEMAND_RANK",
-        "BD_CREATE_DT_TM", "BD_UPDATE_DT_TM",
-    )
-)
+# COMMAND ----------
 
-final_df.createOrReplaceTempView("gold_agg")
-spark.sql(f"INSERT OVERWRITE {target_table} SELECT * FROM gold_agg")
-print(f"rows written: {spark.table(target_table).count()}")
+final_df = rnk_agg_df \
+            .withColumn("SKILL_KEY", xxhash64(lower(col("SKILL_NAME")))) \
+            .withColumn("SKILL_CATEGORY", lit(None).cast("string")) \
+            .withColumn("BD_CREATE_DT_TM", current_timestamp()) \
+            .withColumn("BD_UPDATE_DT_TM", current_timestamp()) \
+            .select(
+                col("SKILL_KEY"), 
+                col("SKILL_NAME"), 
+                col("SKILL_CATEGORY"),
+                col("POST_YEAR").alias("YEAR"), 
+                col("POST_MONTH").alias("MONTH"),
+                col("TOTAL_JOB_POSTINGS"), 
+                col("TOTAL_OPENINGS"), 
+                col("AVERAGE_SALARY"), 
+                col("REMOTE_JOB_COUNT"), 
+                col("SKILL_DEMAND_RANK"),
+                col("BD_CREATE_DT_TM"), 
+                col("BD_UPDATE_DT_TM")
+            )
+
+final_df.write.mode("overwrite").saveAsTable(target_table)
+print(f"rows written: {final_df.count()}")
 
 # COMMAND ----------
 
 # DBTITLE 1,Validate
-# Invariant: SKILL_DEMAND_RANK must be dense (no gaps) within each year+month.
 rank_gaps = (
     spark.table(target_table)
     .groupBy("YEAR", "MONTH")

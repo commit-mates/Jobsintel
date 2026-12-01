@@ -1,11 +1,11 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Documentation
 # MAGIC %md
 # MAGIC ## Create_Gold_Agg_Skill_Demand
-# MAGIC
-# MAGIC **Jira:** [JP-14 – Build Table: Aggregated Skill Demand in Gold Layer](https://yateed1437.atlassian.net/browse/JP-14)
-# MAGIC
-# MAGIC Note: the Jira story does not name the table; agg_skill_demand follows the repo naming convention.
 # MAGIC
 # MAGIC | Date | Modified By | Change Log |
 # MAGIC |--------------|------------------|------------------------|
@@ -14,8 +14,6 @@
 # COMMAND ----------
 
 # DBTITLE 1,Create Gold Agg_Skill_Demand Table
-spark.sql("CREATE SCHEMA IF NOT EXISTS ultra_jobsintel.gold")
-
 spark.sql("""
     CREATE TABLE IF NOT EXISTS ultra_jobsintel.gold.agg_skill_demand (
         SKILL_KEY BIGINT COMMENT 'xxhash64 of the lower-trimmed skill name - one value PER SKILL (differs from silver.dim_job_skill.SKILL_KEY which is per posting)',
