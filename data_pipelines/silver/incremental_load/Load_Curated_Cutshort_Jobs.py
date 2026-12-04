@@ -49,9 +49,10 @@ print(max_load_dt)
 
 # COMMAND ----------
 
+# DBTITLE 1,normalize_min_salary
 @udf
 def normalize_min_salary(min_val):
-    min_val = min_val.replace('\u20b9', '').lower()
+    min_val = min_val.replace('\u20b9', '').replace('$', '').lower()
     if '-' in min_val:
         min_val = min_val.split('-')[0]
         if 'l' in min_val:
@@ -63,13 +64,16 @@ def normalize_min_salary(min_val):
 
 # COMMAND ----------
 
+# DBTITLE 1,normalize_max_salary
 @udf
 def normalize_max_salary(max_val):
-    max_val = max_val.replace('\u20b9', '').lower()
+    max_val = max_val.replace('\u20b9', '').replace('$', '').lower()
     if '-' in max_val:
         max_val = max_val.split('-')[1]
         if 'l / yr' in max_val:
             return float(max_val.split('l / yr')[0]) * 100000
+        elif 'k / yr' in max_val:
+            return float(max_val.split('k / yr')[0]) * 1000
         elif ' / mo' in max_val:
             return float(max_val.split(' / mo')[0]) * 1000 * 12
         else:

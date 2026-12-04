@@ -28,6 +28,7 @@
 # DBTITLE 1,Import Libraries
 from pyspark.sql.functions import *
 from pyspark.sql.types import *
+from pyspark.sql.window import Window
 import json
 import re
 
@@ -168,7 +169,9 @@ unstop_curated_df = source_unstop_df.select(
             .withColumn("COUNTRY", col("LOCATION_DETAILS.country"))\
             .withColumn("BD_CREATE_DT_TM", current_timestamp()) \
             .withColumn("BD_UPDATE_DT_TM", current_timestamp()) \
-            .drop("LOCATION_DETAILS","EXPERIENCE_YEARS", "EXPERIENCE_ARRAY")
+            .drop("LOCATION_DETAILS","EXPERIENCE_YEARS", "EXPERIENCE_ARRAY") \
+            .withColumn("rnk", row_number().over(Window.partitionBy("JOB_ID").orderBy(col("LAST_UPDATED_AT").desc(), col("LOCATION_ID").desc()))) \
+            .filter(col("rnk") == 1).drop("rnk")
 
 # COMMAND ----------
 
